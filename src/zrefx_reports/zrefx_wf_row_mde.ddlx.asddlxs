@@ -1,0 +1,51 @@
+@Metadata.layer: #PARTNER
+@UI.updateHidden: true
+annotate entity ZREFX_C_WF_ROW with
+{
+
+  @UI.hidden: true
+  RequestId;
+
+  @EndUserText.label: 'Approval Step'
+  @UI: { lineItem: [ { position: 10 } ],
+  identification: [{ position: 10 }]
+       }
+  Approvalstep;
+  @EndUserText.label: ' Approval Step Desc'
+  @UI: { lineItem: [ { position: 20 } ],
+  identification: [{ position: 20 }]
+       }
+  Approvalstepdesc;
+  @EndUserText.label: 'Approvel Email '
+  @UI: { lineItem: [ { position: 30 } ],
+  identification: [{ position: 30 }]
+       }
+  ApproverEmail;
+  @EndUserText.label: 'Current Status'
+  @UI: { lineItem: [ { position: 40 } ],
+  identification: [{ position: 40 }]
+       }
+  CurrentStatus;
+  @EndUserText.label: 'Current Owner'
+  @UI: { lineItem: [ { position: 50 } ],
+  identification: [{ position: 50 }]
+       }
+  CurrentOwner;
+  @EndUserText.label: 'Current Owner Designation'
+  @UI: { lineItem: [ { position: 60 } ],
+  identification: [{ position: 60 }]
+       }
+  Currentownerdesig;
+  @EndUserText.label: 'Organization'
+  @UI: { lineItem: [ { position: 70 } ],
+  identification: [{ position: 70 }]
+       }
+  OrganizationField;
+  @EndUserText.label: 'Comments'
+  @UI: { lineItem: [ { position: 80 } ],
+  identification: [{ position: 80 }]
+       }
+  Comments;
+
+
+}

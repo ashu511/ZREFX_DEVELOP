@@ -17,6 +17,20 @@ define root view entity ZREFX_C_COMPLAINTS
       @ObjectModel.text.element: [ 'StatusDescription' ]
       @UI.textArrangement: #TEXT_ONLY
       Status,
+      // --- NEW SITECORE FIELDS ---
+      @EndUserText.label: 'National ID'
+      NationalId,
+      @EndUserText.label: 'CR Number'
+      CrNumber,
+      @EndUserText.label: 'POA'
+      Poa,
+      @EndUserText.label: 'Location (GIS)'
+      LocationGis,
+      @EndUserText.label: 'Title Deed Date (Hijri)'
+      TitleDeedDateH,
+      @EndUserText.label: 'Title Deed Date (Gregorian)'
+      TitleDeedDateG,
+      // ---------------------------
       Vendorid,
       Vendorname,
       Vendorcompanyname,

@@ -2,10 +2,16 @@
 define service ZREFX_SD_ROW_REQUEST {
   expose ZREFX_C_ROW_REQUEST            as ROWRequest;
   expose ZREFX_C_ROW_REQUEST_ATTACHMENT as RequestAttachments;
+  expose ZREFX_C_WF_ROW                 as ROWWorkflowInfo;
   expose ZREFX_C_ROW_SITEVISIT          as SiteVisit;
   expose ZREFX_C_ROW_SITEVISITNOM       as SiteVisitNominations;
   expose ZREFX_C_ROW_SITEVISIT_ATT      as SiteVisitAttachments;
+  expose ZREFX_C_ROW_DIGISIGN_ROOT      as DigiSignRoot;
+  expose ZREFX_C_ROW_DIGISIGN_AGENCY    as DigiSignAgencies;
+  expose ZREFX_C_ROW_DIGITAL_ATT        as DigiSignAttachments;
   expose ZREFX_C_ROW_CONFIGS            as Configs;
   expose ZREFX_DOV_CITY                 as City_F4;
   expose ZREFX_DOV_STATUS               as StatusF4;
+  expose ZREFX_C_ROW_LC                 as LandClassification;
+  expose ZREFX_C_ROW_LC_ATT             as LandClassAttachment;
 }

@@ -1,0 +1,30 @@
+projection;
+strict;
+use draft;
+use side effects;
+define behavior for ZC_GovtlandAppConfig_S alias GovtlandAppConfi_S
+{
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+  use action SelectCustomizingTransptReq;
+
+  use association _GovtlandAppConfig { create; with draft; }
+
+}
+
+define behavior for ZC_GovtlandAppConfig alias GovtlandAppConfig
+use etag
+{
+  use update;
+  use delete;
+
+  use action Deprecate;
+  use action Invalidate;
+  use action Copy;
+
+  use association _GovtlandAppConfi_S { with draft; }
+
+}

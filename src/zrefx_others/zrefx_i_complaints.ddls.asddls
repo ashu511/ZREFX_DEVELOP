@@ -24,6 +24,14 @@ define root view entity ZREFX_I_COMPLAINTS
       createddate          as Createddate,
       @ObjectModel.text.association: '_Status'
       status               as Status,
+      // --- NEW SITECORE FIELDS ---
+      national_id          as NationalId,
+      cr_number            as CrNumber,
+      poa                  as Poa,
+      location_gis         as LocationGis,
+      title_deed_date_h    as TitleDeedDateH,
+      title_deed_date_g    as TitleDeedDateG,
+      // ---------------------------
       vendorid             as Vendorid,
       vendorname           as Vendorname,
       vendorcompanyname    as Vendorcompanyname,
@@ -53,7 +61,7 @@ define root view entity ZREFX_I_COMPLAINTS
       region               as Region,
       @ObjectModel.text.association: '_City'
       city                 as City,
-      othercity           as OtherCity,
+      othercity            as OtherCity,
       //      @ObjectModel.text.association: '_MainDiv'
       maindivision         as MainDivision,
       //      @ObjectModel.text.association: '_SubDiv'

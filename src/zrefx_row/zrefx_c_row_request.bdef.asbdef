@@ -7,35 +7,104 @@ define behavior for ZREFX_C_ROW_REQUEST //alias <alias_name>
   use update;
   use delete;
 
-
   use association _RequestAttachments { create; }
-//  use association _WorkflowInstance { create; }
+  use association _SiteVisit { create; }
   use association _ROWWorkflowInfo { create; }
+  use association _DigiSignRoot { create; }
 }
-
-
-
-
 
 define behavior for ZREFX_C_ROW_REQUEST_ATTACHMENT //alias <alias_name>
 {
   use update;
   use delete;
+  use action download;
 
   use association _ROWRequest;
 }
 
-//define behavior for ZREFX_C_ROW_WORKFLOW_INSTANCE //alias <alias_name>
-//{
-//  use update;
-//  use delete;
-//
-//  use association _ROWRequest;
-//}
 define behavior for ZREFX_C_WF_ROW //alias <alias_name>
 {
   use update;
   use delete;
 
   use association _RowWorkflow;
+}
+
+
+
+define behavior for ZREFX_C_ROW_SITEVISIT //alias SiteVisit
+{
+  use update;
+  use delete;
+
+  use association _Row;
+  use association _SiteAttachments { create; }
+  use association _SiteVisitNom { create; }
+}
+
+define behavior for ZREFX_C_ROW_SITEVISIT_ATT //alias SiteVisitAttachment
+{
+  use update;
+  use delete;
+
+  use association _ROW;
+  use association _SiteVisit;
+}
+
+define behavior for ZREFX_C_ROW_SITEVISITNOM //alias SiteVisitNom
+{
+  use update;
+  use delete;
+
+  use association _ROW;
+  use association _SiteVisit;
+}
+
+define behavior for ZREFX_C_ROW_DIGISIGN_ROOT alias DigiSignRoot
+{
+  use update;
+  use delete;
+
+  use association _ROWRequest;
+  use association _Agencies { create; }
+  use association _Attachments { create; }
+  use association _LandClassifications { create; }
+}
+
+define behavior for ZREFX_C_ROW_DIGISIGN_AGENCY alias DigiSignAgency
+{
+  use update;
+  use delete;
+
+  use association _ROWRequest;
+  use association _DigiSignRoot;
+}
+
+define behavior for ZREFX_C_ROW_DIGITAL_ATT alias DigiSignAttachment
+{
+  use update;
+  use delete;
+
+  use association _ROWRequest;
+  use association _DigiSignRoot;
+}
+
+
+define behavior for ZREFX_C_ROW_LC alias LandClassification
+{
+  use update;
+  use delete;
+
+  use association _ROWRequest;
+  use association _DigiSignRoot;
+  use association _LandClassAttachments { create; }
+}
+
+define behavior for ZREFX_C_ROW_LC_ATT alias LandClassAttachment
+{
+  use update;
+  use delete;
+
+  use association _ROWRequest;
+  use association _LandClassification;
 }

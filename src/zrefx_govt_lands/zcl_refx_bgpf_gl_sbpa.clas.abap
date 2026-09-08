@@ -18,7 +18,8 @@ CLASS zcl_refx_bgpf_gl_sbpa DEFINITION
   PRIVATE SECTION.
 
     TYPES: BEGIN OF ty_context_data,
-             gov_id TYPE string,
+             gov_id    TYPE string,
+             inbox_url TYPE string,
            END OF ty_context_data,
 
            BEGIN OF ty_sbpa_payload,
@@ -39,10 +40,24 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
   METHOD if_bgmc_op_single~execute.
 
     " =======================================================================
+    " GET DYNAMIC CONFIGURATION (INJECT SINGLETON)
+    " =======================================================================
+    DATA(lo_config) = zcl_refx_gl_config=>get_instance( ).
+
+    DATA(lv_btp_dest)  = lo_config->get_sbpa_destination( ).
+    DATA(lv_wf_def)    = lo_config->get_wf_definition_id( ).
+    DATA(lv_api_key)   = lo_config->get_sbpa_api_key( ).
+    DATA(lv_env_id)    = lo_config->get_wf_environment_id( ).
+    DATA(lv_inbox_url) = lo_config->get_sbpa_inbox_url( ).
+
+    " Insert Inbox URL to SBPA Context
+    gs_context-inbox_url = lv_inbox_url.
+
+    " =======================================================================
     " 1. BUILD SBPA JSON PAYLOAD
     " =======================================================================
     DATA(ls_payload) = VALUE ty_sbpa_payload(
-      definition_id = 'sa30.sec-rs-dev-6durkmdm.re01cgovernmentownedland.rightOfWayProcess'
+      definition_id = lv_wf_def
       context       = gs_context
     ).
 
@@ -52,7 +67,8 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
       compress      = abap_true
       pretty_name   = /ui2/cl_json=>pretty_mode-camel_case
       name_mappings = VALUE /ui2/cl_json=>name_mappings(
-                        ( abap = 'GOV_ID' json = 'gov_id' )
+                        ( abap = 'GOV_ID'    json = 'gov_id' )
+                        ( abap = 'INBOX_URL' json = 'INBOXURL' )
                       )
     ).
 
@@ -61,7 +77,7 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
     " =======================================================================
     TRY.
         DATA(lo_destination) = cl_http_destination_provider=>create_by_cloud_destination(
-          i_name = 'sap_process_automation_service' ). " Same BTP Dest as Complaints
+          i_name = lv_btp_dest ).
 
         DATA(lo_http_client) = cl_web_http_client_manager=>create_by_http_destination(
           i_destination = lo_destination ).
@@ -69,10 +85,15 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
         DATA(lo_request) = lo_http_client->get_http_request( ).
 
         lo_request->set_header_field( i_name = 'Content-Type' i_value = 'application/json' ).
+
         " Using the exact API key and URI from your Complaints reference
-        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = 'bRxySNt3ahOYqHKszaT0cSgKWVCgb4lE' ).
+        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = lv_api_key ).
+
         lo_request->set_uri_path( '/workflow/rest/v1/workflow-instances' ).
-        lo_request->set_query( query = 'environmentId=newrealestate' ). " Exact environment ID
+
+        DATA(lv_query_string) = |environmentId={ lv_env_id }|.
+        lo_request->set_query( query = lv_query_string ).
+
         lo_request->set_text( lv_json ).
 
         DATA(lo_response) = lo_http_client->execute( if_web_http_client=>post ).
@@ -113,7 +134,7 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
                                                      WfInstanceId       = ls_response-id
                                                      CurrentStatus      = 'SUBMITTED'
                                                      CurrentOwner       = mv_submittedby
-                                                     SubmissionDate = cl_abap_context_info=>get_system_date( ) ) ) ) )
+                                                     SubmissionDate     = cl_abap_context_info=>get_system_date( ) ) ) ) )
               REPORTED DATA(ls_reported)
               FAILED DATA(ls_failed).
 
@@ -124,7 +145,7 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
           ENDIF.
 
         ELSE.
-          " Handle non-200 responses (e.g., write to SLG1)
+          " Handle non-200 responses
         ENDIF.
 
       CATCH cx_http_dest_provider_error INTO DATA(lx_dest) ##NO_HANDLER.

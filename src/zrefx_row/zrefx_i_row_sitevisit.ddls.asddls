@@ -10,27 +10,20 @@ define  view entity ZREFX_I_ROW_SITEVISIT
   composition of many ZREFX_I_ROW_SITEVISITNOM  as _SiteVisitNom
 {
 
-  key id                   as Id,
-  key request_id           as RequestId,
-      nomination           as Nomination,
-      plannedvisitdatetime as Plannedvisitdatetime,
-      actualvisitdatetime  as Actualvisitdatetime,
-      engineer             as Engineer,
-      statuscode           as Statuscode,
-      status               as Status,
-      reports              as Reports,
-      widthmmeasured       as Widthmmeasured,
-      lengthmmeasured      as Lengthmmeasured,
-      areasqmmeasured      as Areasqmmeasured,
-      obstacles            as Obstacles,
-      safetyobservations   as Safetyobservations,
-      sitenotes            as Sitenotes,
-      department           as Department,
-      userid               as Userid,
-      username             as Username,
-      title                as Title,
-      _SiteAttachments,
-      _SiteVisitNom,
-      _Row
+  key id              as Id,
+  key request_id          as RequestId,
+      proposed_visit_date as ProposedVisitDate,
+      reporting_time      as ReportingTime,
+      remarks             as Remarks,
+      agreed_date         as AgreedDate,
+      gis_location_link   as GisLocationLink,
+      outcome_mom         as OutcomeMom,
+      outcome_photos      as OutcomePhotos,
+      outcome_gis         as OutcomeGis,
+
+     _SiteAttachments,
+     _SiteVisitNom,
+
+    _Row
 
 }

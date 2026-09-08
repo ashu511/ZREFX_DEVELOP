@@ -6,16 +6,18 @@ define view entity ZREFX_C_GL_SITEVISIT_ATT
 {
 
   key  RequestId,
-  key  Dmsid,
   key  SiteId,
+  key  SiteVisitAttachmentId,
+       Dmsid,
        Category,
-       Documentname,
        Filename,
-       DocumentType,
-       Mediatype,
+       Mimetype,
+       Content,
        Notes,
        CreatedBy,
        CreatedAt,
+
+       /* Associations */
        _GLRequest : redirected to ZREFX_C_GL_REQUEST,
        _SiteVisit : redirected to parent ZREFX_C_GL_SITEVISIT
 }

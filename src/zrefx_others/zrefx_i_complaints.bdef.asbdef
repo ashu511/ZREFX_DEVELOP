@@ -44,7 +44,7 @@ with additional save
   //  validation validateMandatoryFields on save { field Complaintcategory, Vendorid; create; update; }
 
   //  field ( readonly ) ComplaintId, Createddate, Status, MainDivision, Legalflag;
-//  field ( readonly ) ComplaintId, Createddate, MainDivision, Legalflag;
+  //  field ( readonly ) ComplaintId, Createddate, MainDivision, Legalflag;
   field ( readonly ) ComplaintId, MainDivision, Legalflag;
 
   //  field ( features : instance ) Vendorid, Vendorname,
@@ -72,6 +72,14 @@ with additional save
       ComplaintId          = complaint_id;
       Createddate          = createddate;
       Status               = status;
+      // --- NEW SITECORE MAPPINGS ---
+      NationalId           = national_id;
+      CrNumber             = cr_number;
+      Poa                  = poa;
+      LocationGis          = location_gis;
+      TitleDeedDateH       = title_deed_date_h;
+      TitleDeedDateG       = title_deed_date_g;
+      // -----------------------------
       Vendorid             = vendorid;
       Vendorname           = vendorname;
       Vendoraltnum         = vendoraltnum;

@@ -5,20 +5,29 @@
 }
 annotate view ZREFX_C_CLM_RPT with
 {
-  @EndUserText.label: 'Claim ID'
+  
+    @EndUserText.label: 'Claim ID'
+  @UI.selectionField: [{ position: 10 }]
+  @UI.textArrangement: #TEXT_ONLY
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CLMP_ID_VH', element: 'ClaimId' } }]
   @UI.lineItem: [{ position: 10 }]
   ClaimId;
 
   // Single Selection Field (Filter) + F4 Value Help
   @EndUserText.label: 'Claims Status'
-  @UI.selectionField: [{ position: 10 }]
+  @UI.selectionField: [{ position: 20 }]
   @UI.textArrangement: #TEXT_ONLY
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Value' } }]
   @UI.lineItem: [{ position: 20 }]
   Status;
 
+  
   @EndUserText.label: 'Vendor ID'
+  @UI.selectionField: [{ position: 30 }]
+  @UI.textArrangement: #TEXT_ONLY
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CLM_VENDOR_VH', element: 'VendorId' } }]
   @UI.lineItem: [{ position: 30 }]
+  
   Vendorid;
 
   @EndUserText.label: 'Contact Person Name'
@@ -29,7 +38,11 @@ annotate view ZREFX_C_CLM_RPT with
   @UI.lineItem: [{ position: 50 }]
   Claimcategory;
 
+
+  
   @EndUserText.label: 'Created Date'
+  @UI.selectionField: [{ position: 60 }]
+  @UI.textArrangement: #TEXT_ONLY
   @UI.lineItem: [{ position: 60 }]
   Createddate;
 

@@ -22,22 +22,31 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'Request Purpose'
       Requestpurpose,
 
-      @EndUserText.label: 'Initiatorid'
+      @EndUserText.label: 'Initiator ID'
       Initiatorid,
 
-      @EndUserText.label: 'Initiator full name'
+      @EndUserText.label: 'Initiator Full Name'
       Initiatorfullname,
 
-      @EndUserText.label: 'Initiator organization'
+      @EndUserText.label: 'Initiator Full Name (Arabic)'
+      InitiatorfullnameA,
+
+      @EndUserText.label: 'Initiator Organization'
       Initiatororganization,
 
-      @EndUserText.label: 'Employe enumber'
+      @EndUserText.label: 'Initiator Organization Text'
+      InitiatorOrgText,
+
+      @EndUserText.label: 'Initiator Organization Arabic Text'
+      InitiatorOrgTextA,
+
+      @EndUserText.label: 'Employee Number'
       Employeenumber,
 
-      @EndUserText.label: 'Email address'
+      @EndUserText.label: 'Email Address'
       Emailaddress,
 
-      @EndUserText.label: ' Contactnumber'
+      @EndUserText.label: 'Contact Number'
       Contactnumber,
 
       @EndUserText.label: 'Business Justification'
@@ -46,56 +55,8 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'Status Code'
       Statuscode,
 
-      //      @EndUserText.label: 'Status'
-      //      _Status._Text.Description as Status,
-
-      @EndUserText.label: 'Current Step'
-      Currentstep,
-
-      @EndUserText.label: 'Current Step Changed At'
-      Currentstepchangedat,
-
-      @EndUserText.label: 'Approval Status Code'
-      Approvalstatuscode,
-
-      @EndUserText.label: 'Approval Status'
-      Approvalstatus,
-
-      @EndUserText.label: 'Current Processor Role'
-      Currentprocessorrole,
-
-      @EndUserText.label: 'Current Processor User'
-      Currentprocessoruser,
-
-      @EndUserText.label: 'Priority'
-      Priority,
-
-      @EndUserText.label: 'Source Subsidiary'
-      Sourcesubsidiary,
-
-      @EndUserText.label: 'Source Department'
-      Sourcedepartment,
-
-      @EndUserText.label: 'Requestor'
-      Requestor,
-
-      @EndUserText.label: 'Initiated By Role'
-      Initiatedbyrole,
-
       @EndUserText.label: 'Previous Request Number'
       Previousrequestno,
-
-      @EndUserText.label: 'Company Code'
-      Companycode,
-
-      @EndUserText.label: 'Business Area'
-      Businessarea,
-
-      @EndUserText.label: 'Profit Center'
-      Profitcenter,
-
-      @EndUserText.label: 'Cost Center'
-      Costcenter,
 
       @EndUserText.label: 'Project Name (English)'
       Projectname,
@@ -109,9 +70,6 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'Stage Gate Project Number'
       Stagegateprojectno,
 
-      @EndUserText.label: 'External Project Account Number'
-      Externalprojectaccountno,
-
       @EndUserText.label: 'Project Budget Year'
       Projectbudgetyear,
 
@@ -120,9 +78,6 @@ define root view entity ZREFX_C_GL_REQUEST
 
       @EndUserText.label: 'Project Cost (SAR)'
       Projectcostsar,
-
-      @EndUserText.label: 'Estimated Project Cost (SAR)'
-      EstimatedProjectCost,
 
       @EndUserText.label: 'Project Start Date'
       Projectstartdate,
@@ -175,41 +130,14 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'GIS Project ID'
       Gisprojectid,
 
-      @EndUserText.label: 'GIS Drawing'
-      Gisdrawing,
-
-      @EndUserText.label: 'Requestor Comments'
-      Requestorcomments,
-
       @EndUserText.label: 'Additional Comments'
       Additionalcomments,
-
-      @EndUserText.label: 'Department'
-      Department,
-
-      @EndUserText.label: 'Title'
-      Title,
 
       @EndUserText.label: 'User ID'
       Userid,
 
       @EndUserText.label: 'User Name'
       Username,
-
-      //      @EndUserText.label: 'Current Step Description'
-      //      CurrentStepDesc,
-
-      @EndUserText.label: 'Current Processor Name'
-      Currentprocessorname,
-
-      @EndUserText.label: 'Current Processor Department'
-      Currentprocessordepartment,
-
-      //      @EndUserText.label: 'Milestone Description'
-      //      MileStoneDescription,
-
-      @EndUserText.label: 'Milestone'
-      Milestone,
 
       @EndUserText.label: 'City'
       City,
@@ -220,7 +148,7 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'Region'
       Region,
 
-      @EndUserText.label: 'City Desctiption'
+      @EndUserText.label: 'City Description'
       _City.City              as CityDescription,
 
       @EndUserText.label: 'Status Text'
@@ -237,9 +165,6 @@ define root view entity ZREFX_C_GL_REQUEST
 
       @EndUserText.label: 'Required Date'
       RequiredDate,
-
-      Workflowinstanceid,
-      //      MilestoneSequence,
 
       @EndUserText.label: 'Requester Organization'
       RequestorOrg,
@@ -265,15 +190,28 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'Realestate Reviewer Email'
       RERevEmail,
 
-      @EndUserText.label: 'Requester Focal '
+      @EndUserText.label: 'Requester Focal'
       REQFocalPoint,
 
       @EndUserText.label: 'Requester Focal Point Email'
       REQFocalPointEmail,
 
-      _RequestAttachments : redirected to composition child ZREFX_C_GL_REQUEST_ATTACHMENT,
-      _WorkflowInstance   : redirected to composition child ZREFX_C_GL_WORKFLOW_INSTANCE,
-      _SiteVisit          : redirected to composition child ZREFX_C_GL_SITEVISIT,
+      @EndUserText.label: 'RE Reviewer Name'
+      REReviewerName,
+
+      @EndUserText.label: 'REQ Focal Point Name'
+      REQFocalPointName,
+
+      @EndUserText.label: 'REQ Focal Point Contact'
+      REQFocalPointContact,
+
+      @EndUserText.label: 'REQ Focal Point Accepted'
+      REQFocalAccepted,
+
+      _RequestAttachments  : redirected to composition child ZREFX_C_GL_REQUEST_ATTACHMENT,
+      _WorkflowInstance    : redirected to composition child ZREFX_C_GL_WORKFLOW_INSTANCE,
+      _SiteVisit           : redirected to composition child ZREFX_C_GL_SITEVISIT,
+      _DigiSignRoot        : redirected to composition child ZREFX_C_GL_DIGISIGN_ROOT,
       _City,
       _StatusText
 }

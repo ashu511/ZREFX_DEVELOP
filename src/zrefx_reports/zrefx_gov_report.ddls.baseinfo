@@ -3,6 +3,7 @@
 {
 "FROM":
 [
+"ZREFX_DOV_CITY",
 "ZREFX_I_GL_REQUEST"
 ],
 "ASSOCIATED":

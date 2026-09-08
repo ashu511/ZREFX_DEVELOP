@@ -328,22 +328,25 @@ CLASS lsc_ZREFX_I_COMPENSATION IMPLEMENTATION.
               ENDTRY.
 
               lo_operation->set_context_data(
-                                            compensationid      = ls_compensation-CompensationId
-                                            compensationtype     = ls_compensation-Compensationtype
-                                            compensationcategory = ls_compensation-Compensationcategory
-                                            sourcechannel = ls_compensation-Sourcechannel
-                                            compensationsubject  = ls_compensation-Compnssubject
-                                            compensationamount   = ls_compensation-Compensationamount
-                                            description   = ls_compensation-Detaileddescription
-                                            status        = ls_compensation-Status
-*                                            CreatedBy     = lv_user_name
-                                            submittedby   = CONV string( ls_compensation-requestoremail ) "lv_user_name
-                                            landid        = ls_compensation-Landid
-                                            titledeed     = ls_compensation-Titledeedno
-                                            vendoremail   = ls_compensation-Contactemail
-                                            vendorname_en = ls_compensation-Vendorname
-                                            vendorname_ar = ls_compensation-Vendorname
-                                            submittedon   = ls_compensation-Createddate
+              requestid =  ls_compensation-CompensationId
+              submittedby = ls_compensation-createdby
+
+*                                            compensationid      = ls_compensation-CompensationId
+*                                            compensationtype     = ls_compensation-Compensationtype
+*                                            compensationcategory = ls_compensation-Compensationcategory
+*                                            sourcechannel = ls_compensation-Sourcechannel
+*                                            compensationsubject  = ls_compensation-Compnssubject
+*                                            compensationamount   = ls_compensation-Compensationamount
+*                                            description   = ls_compensation-Detaileddescription
+*                                            status        = ls_compensation-Status
+**                                            CreatedBy     = lv_user_name
+*                                            submittedby   = CONV string( ls_compensation-requestoremail ) "lv_user_name
+*                                            landid        = ls_compensation-Landid
+*                                            titledeed     = ls_compensation-Titledeedno
+*                                            vendoremail   = ls_compensation-Contactemail
+*                                            vendorname_en = ls_compensation-Vendorname
+*                                            vendorname_ar = ls_compensation-Vendorname
+*                                            submittedon   = ls_compensation-Createddate
                                            ).
 
               " 3. Get the bgPF process factory and create a process
@@ -384,23 +387,8 @@ CLASS lsc_ZREFX_I_COMPENSATION IMPLEMENTATION.
                 lo_operation = NEW zcl_refx_bgpf_compns_sbpa( ).
                 lv_user_name = cl_abap_context_info=>get_user_formatted_name( ).
                 lo_operation->set_context_data(
-                                             compensationid      = ls_full-CompensationId
-                                            compensationtype     = ls_full-Compensationtype
-                                            compensationcategory = ls_full-Compensationcategory
-                                            sourcechannel = ls_full-Sourcechannel
-                                            compensationsubject  = ls_full-Compnssubject
-                                            compensationamount   = ls_full-Compensationamount
-                                            description   = ls_full-Detaileddescription
-                                            status        = ls_full-Status
-*                                            CreatedBy     = lv_user_name
-                                            submittedby   = CONV string( ls_full-requestoremail ) "lv_user_name
-                                            landid        = ls_full-Landid
-                                            titledeed     = ls_full-Titledeedno
-                                            vendoremail   = ls_full-Contactemail
-                                            vendorname_en = ls_full-Vendorname
-                                            vendorname_ar = ls_full-Vendorname
-*                                            createddate   = ls_full-Createddate
-                                            submittedon   = ls_full-Createddate
+              requestid =  ls_compensation-CompensationId
+              submittedby = ls_compensation-createdby
                 ).
                 lo_process = cl_bgmc_process_factory=>get_default( )->create( ).
                 lo_process->set_name( 'CallClaimsBPA' )->set_operation( lo_operation )->save_for_execution( ).

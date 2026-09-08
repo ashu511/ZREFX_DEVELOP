@@ -1,4 +1,10 @@
 @EndUserText.label: 'Service Defination for Report'
 define service ZREFX_SD_ROW_REPORT {
+  expose ZREFX_ROW_ID_VH;
+  expose ZREFX_ROW_INI_ID_VH;
+  expose ZREFX_ROW_FOCAL_ID_VH;
+  expose ZREFX_ROW_RE_ID_VH;
   expose ZREFX_ROW_REPORT;
+  expose ZREFX_ROW_C_REPORT;
+  expose ZREFX_C_WF_ROW;
 }

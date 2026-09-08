@@ -1,0 +1,42 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "Maintain GovtLand App Configuration",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "serviceConfiguration": {
+    "serviceBinding": "ZREFX_SB_GOVTLANDAPPCONFIG_V4",
+    "serviceName": "ZREFX_SB_GOVTLANDAPPCONFIG_V4",
+    "serviceVersion": "0001",
+    "rootEntitySet": "GovtlandAppConfi_S",
+    "name": "GovtLand App Configuration",
+    "transportObject": "ZGOVTLANDAPPCONFIGT",
+    "configurationGroup": "",
+    "skipRootEntity": "skipWithoutCalculation"
+  },
+  "appConfiguration": {
+    "listReport": {},
+    "objectPages": [
+      {
+        "entitySet": "GovtlandAppConfi_S",
+        "variantManagement": "control",
+        "showTransportSelectionStrip": true
+      }
+    ],
+    "tableSettings": [
+      {
+        "entitySet": "GovtlandAppConfig",
+        "tableType": "gridTable",
+        "selectionMode": "single",
+        "selectAll": true,
+        "rowCountMode": "auto",
+        "frozenColumnCount": 2,
+        "creationModeName": "inlineCreationRows",
+        "createAtEnd": true,
+        "condensedTableLayout": true,
+        "widthIncludingColumnHeader": true
+      }
+    ]
+  }
+}

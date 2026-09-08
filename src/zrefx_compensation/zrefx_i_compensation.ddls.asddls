@@ -7,7 +7,7 @@ define root view entity ZREFX_I_COMPENSATION
   composition [0..*] of ZREFX_I_WF_COMPNS  as _WorkflowInfo
   association     to ZREFX_DOV_CLAIMCAT        as _claimcat on $projection.Compensationcategory = _claimcat.Value
   association     to ZREFX_DOV_URGENCY         as _urgency  on $projection.Urgency = _urgency.Value
-  association [1] to ZREFX_DOV_CITY        as _City         on $projection.City = _City.Value
+  association [1] to ZREFX_DOV_CITY        as _City         on $projection.CityCode = _City.Value
   association [1] to ZREFX_DOV_MAIN_DIV    as _MainDiv      on $projection.MainDivision = _MainDiv.Value
   association [1] to ZREFX_DOV_STATUS      as _Status       on $projection.Status = _Status.Value
 {
@@ -20,10 +20,21 @@ define root view entity ZREFX_I_COMPENSATION
       vendorname           as Vendorname,
       vendorcompanyname    as Vendorcompanyname,
       contactpersonname    as Contactpersonname,
+      
       contactmobile        as Contactmobile,
       vendoraltnum         as Vendoraltnum,
       vendorregistrationno as Vendorregistrationno,
       contactemail         as Contactemail,
+      national_id          as NationalId,
+      cr_number            as CRNumber,
+      poa                  as POA,
+      location_gis         as LocationGis,
+      title_deed_date_h    as TitleDeedDateH,
+      title_deed_date_g    as TitleDeedDateG,
+      financialimpact      as FinancialImpact,
+      heirscertificateno   as HeirScertificateNo,
+      iban                 as IBAN,
+      dateofissue          as DateOfIssue,
       legalflag            as Legalflag,
       paymentterm          as PaymentTerm,
       budgetcheck          as BudgetCheck,
@@ -42,7 +53,7 @@ define root view entity ZREFX_I_COMPENSATION
       compnsreferenceno    as Compensationreferenceno,
       region               as Region,
       @ObjectModel.text.association: '_City'
-      city                 as City,
+      city                 as CityCode,
       othercity            as OtherCity,
       //      @ObjectModel.text.association: '_MainDiv'
       maindivision         as MainDivision,

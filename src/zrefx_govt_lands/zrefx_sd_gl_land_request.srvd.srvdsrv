@@ -6,6 +6,9 @@ define service ZREFX_SD_GL_LAND_REQUEST {
   expose ZREFX_C_GL_SITEVISIT          as SiteVisit;
   expose ZREFX_C_GL_SITEVISITNOM       as SiteVisitNominations;
   expose ZREFX_C_GL_SITEVISIT_ATT      as SiteVisitAttachments;
+  expose ZREFX_C_GL_DIGISIGN_ROOT      as DigiSignRoot;
+  expose ZREFX_C_GL_DIGISIGN_AGENCY    as DigiSignAgencies;
+  expose ZREFX_C_GL_DIGITAL_ATTACHMENT as DigiSignAttachments;
   expose ZREFX_C_GL_CONFIGS            as Configs;
   expose ZREFX_DOV_CITY                as CityF4;
   expose ZREFX_DOV_STATUS              as StatusF4;

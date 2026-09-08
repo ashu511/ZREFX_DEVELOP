@@ -1,3 +1,87 @@
+CLASS lhc_digisignattachment DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
+      REQUEST requested_authorizations FOR DigiSignAttachment RESULT result.
+
+    METHODS updateDigiDmsId FOR MODIFY
+       keys FOR ACTION DigiSignAttachment~updateDigiDmsId RESULT result.
+
+ENDCLASS.
+
+CLASS lhc_digisignattachment IMPLEMENTATION.
+
+  METHOD get_global_authorizations.
+  ENDMETHOD.
+
+  METHOD updateDigiDmsId.
+
+    DATA lv_empty_content TYPE xstring. " Used to wipe the HANA binary
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+      MODIFY ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+        ENTITY DigiSignAttachment
+        UPDATE FIELDS ( Dmsid Content )
+        WITH VALUE #( ( RequestId           = <ls_key>-RequestId
+                        DigisignId          = <ls_key>-DigisignId
+                        DigitalAttachmentId = <ls_key>-DigitalAttachmentId
+                        Dmsid               = <ls_key>-%param-documentid
+                        Content             = lv_empty_content ) ).
+    ENDLOOP.
+
+    READ ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+      ENTITY DigiSignAttachment ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_attachments).
+
+    result = VALUE #( FOR att IN lt_attachments ( %tky = att-%tky %param = att ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.
+
+CLASS lhc_sitevisitattachment DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
+      REQUEST requested_authorizations FOR SiteVisitAttachment RESULT result.
+
+    METHODS updateSvDmsId FOR MODIFY
+       keys FOR ACTION SiteVisitAttachment~updateSvDmsId RESULT result.
+
+ENDCLASS.
+
+CLASS lhc_sitevisitattachment IMPLEMENTATION.
+
+  METHOD get_global_authorizations.
+  ENDMETHOD.
+
+  METHOD updateSvDmsId.
+
+    DATA lv_empty_content TYPE xstring. " Used to wipe the HANA binary
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+      MODIFY ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+        ENTITY SiteVisitAttachment
+        UPDATE FIELDS ( Dmsid Content )
+        WITH VALUE #( ( RequestId             = <ls_key>-RequestId
+                        SiteId                = <ls_key>-SiteId
+                        SiteVisitAttachmentId = <ls_key>-SiteVisitAttachmentId
+                        Dmsid                 = <ls_key>-%param-documentid
+                        Content               = lv_empty_content ) ).
+    ENDLOOP.
+
+    READ ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+      ENTITY SiteVisitAttachment ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_attachments).
+
+    result = VALUE #( FOR att IN lt_attachments ( %tky = att-%tky %param = att ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.
+
 CLASS lhc_workflowinstance DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
   PRIVATE SECTION.
@@ -71,10 +155,15 @@ CLASS lhc_reqattachment DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS updateDmsId FOR MODIFY
        keys FOR ACTION ReqAttachment~updateDmsId RESULT result.
+
     METHODS download FOR MODIFY
        keys FOR ACTION ReqAttachment~download RESULT result.
+
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       REQUEST requested_authorizations FOR ReqAttachment RESULT result.
+
+    METHODS setAttachmentDefaults FOR DETERMINE ON MODIFY
+       keys FOR ReqAttachment~setAttachmentDefaults.
 
 ENDCLASS.
 
@@ -112,10 +201,7 @@ CLASS lhc_reqattachment IMPLEMENTATION.
           lv_documentid TYPE string.
 
     " Fetch the Repository ID from your newly built Config Table
-    SELECT SINGLE config_value
-      FROM zrefx_btp_config
-      WHERE object_id = 'repository_id'
-      INTO @lv_repo_id.
+    lv_repo_id = zcl_refx_gl_config=>get_instance( )->get_dms_repository_id( ).
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
 
@@ -172,6 +258,57 @@ CLASS lhc_reqattachment IMPLEMENTATION.
   METHOD get_global_authorizations.
   ENDMETHOD.
 
+  METHOD setAttachmentDefaults.
+
+    " 1. Read the newly created attachments to get their Parent Request IDs
+    READ ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+      ENTITY ReqAttachment
+      FIELDS ( RequestId ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_attachments).
+
+    IF lt_attachments IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " 2. Extract unique parent keys to minimize database reads
+    DATA lt_parent_keys TYPE TABLE FOR READ IMPORT zrefx_i_gl_request.
+    lt_parent_keys = VALUE #( FOR att IN lt_attachments ( RequestId = att-RequestId ) ).
+    SORT lt_parent_keys BY RequestId.
+    DELETE ADJACENT DUPLICATES FROM lt_parent_keys COMPARING RequestId.
+
+    " 3. Read the parent GovtLand entity to fetch the Initiator ID
+    READ ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+      ENTITY GovtLand
+      FIELDS ( Initiatorid ) WITH lt_parent_keys
+      RESULT DATA(lt_parents).
+
+    " 4. Prepare the update payload
+    DATA lt_att_update TYPE TABLE FOR UPDATE zrefx_i_gl_request\\ReqAttachment.
+
+    " Generate the current UTC Timestamp (matches abap.utclong in your table)
+    DATA(lv_current_timestamp) = utclong_current( ).
+
+    LOOP AT lt_attachments INTO DATA(ls_att).
+      " Find the matching parent record
+      READ TABLE lt_parents INTO DATA(ls_parent) WITH KEY entity COMPONENTS RequestId = ls_att-RequestId.
+      IF sy-subrc = 0.
+        APPEND VALUE #(
+          %tky      = ls_att-%tky
+          CreatedBy = ls_parent-Initiatorid
+          CreatedAt = lv_current_timestamp
+        ) TO lt_att_update.
+      ENDIF.
+    ENDLOOP.
+
+    " 5. Execute the update using LOCAL MODE to bypass UI read-only locks
+    IF lt_att_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+        ENTITY ReqAttachment
+        UPDATE FIELDS ( CreatedBy CreatedAt ) WITH lt_att_update.
+    ENDIF.
+
+  ENDMETHOD.
+
 ENDCLASS.
 
 CLASS lhc_ZREFX_I_GL_REQUEST DEFINITION INHERITING FROM cl_abap_behavior_handler.
@@ -180,11 +317,53 @@ CLASS lhc_ZREFX_I_GL_REQUEST DEFINITION INHERITING FROM cl_abap_behavior_handler
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       IMPORTING REQUEST requested_authorizations FOR GovtLand RESULT result.
 
+    METHODS setInitialDefaults FOR DETERMINE ON MODIFY
+       keys FOR GovtLand~setInitialDefaults.
+
 ENDCLASS.
 
 CLASS lhc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
 
   METHOD get_global_authorizations.
+  ENDMETHOD.
+
+  METHOD setInitialDefaults.
+
+    " 1. Fetch system date and user details once to optimize performance
+    DATA(lv_sys_date)  = cl_abap_context_info=>get_system_date( ).
+    DATA(lv_tech_user) = cl_abap_context_info=>get_user_technical_name( ).
+
+    DATA lv_user_name TYPE string.
+    TRY.
+        lv_user_name = cl_abap_context_info=>get_user_formatted_name( ).
+      CATCH cx_abap_context_info_error.
+        " Fallback to technical ID if full name is unavailable in the environment
+        lv_user_name = lv_tech_user.
+    ENDTRY.
+
+    " 2. Read the newly created instances
+    READ ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+       ENTITY GovtLand
+       FIELDS ( Requestdate Userid Username ) WITH CORRESPONDING #( keys )
+       RESULT DATA(lt_requests).
+
+    CHECK lt_requests IS NOT INITIAL.
+
+    " 3. Update the entities with defaults and technical tracking
+    MODIFY ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+      ENTITY GovtLand
+      UPDATE FIELDS ( Requestdate Userid Username )
+      WITH VALUE #( FOR request IN lt_requests (
+          %tky        = request-%tky
+          " Only overwrite the date if it was not provided
+          Requestdate = COND #( WHEN request-Requestdate IS INITIAL
+                                THEN lv_sys_date
+                                ELSE request-Requestdate )
+          " Unconditionally stamp the technical user
+          Userid      = lv_tech_user
+          Username    = CONV #( lv_user_name )
+      ) ).
+
   ENDMETHOD.
 
 ENDCLASS.
@@ -222,7 +401,6 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
               EXPORTING
                 nr_range_nr       = '01'
                 object            = 'ZREFX_GLNR'
-*                quantity          = 1
               IMPORTING
                 number            = lv_number_raw
             ).
@@ -250,7 +428,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
       IF <lfs_ratt>-AttachmentId IS INITIAL.
 
         TRY.
-            DATA(lv_attachmentid) = cl_system_uuid=>create_uuid_c32_static( ).
+            DATA(lv_attachmentid) = cl_system_uuid=>create_uuid_x16_static( ).
           CATCH cx_uuid_error.
             " Handle exception: Add message to reported or skip
             CONTINUE.
@@ -286,51 +464,91 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
     " =====================================================================
     " 4. CHILD: Site Visit
     " =====================================================================
-    LOOP AT mapped-sitevisit ASSIGNING FIELD-SYMBOL(<ls_sv>).
-      IF <ls_sv>-Id IS INITIAL.
+    LOOP AT mapped-sitevisit ASSIGNING FIELD-SYMBOL(<lfs_sv>).
+      IF <lfs_sv>-Id IS INITIAL.
         TRY.
-            <ls_sv>-Id = cl_system_uuid=>create_uuid_x16_static( ).
+            <lfs_sv>-Id = cl_system_uuid=>create_uuid_x16_static( ).
           CATCH cx_uuid_error.
             CONTINUE.
         ENDTRY.
 
         " Map the parent request ID from the temporary buffer
-        <ls_sv>-RequestId = <ls_sv>-%tmp-RequestId.
+        <lfs_sv>-RequestId = <lfs_sv>-%tmp-RequestId.
       ENDIF.
     ENDLOOP.
 
     " =====================================================================
-    " 5. GRANDCHILD: Site Visit Attachments
+    " 4.1. GRANDCHILD: Site Visit Attachments
     " =====================================================================
-    LOOP AT mapped-sitevisitattachment ASSIGNING FIELD-SYMBOL(<ls_svatt>).
-      IF <ls_svatt>-Dmsid IS INITIAL.
+    LOOP AT mapped-sitevisitattachment ASSIGNING FIELD-SYMBOL(<lfs_svatt>).
+      IF <lfs_svatt>-SiteVisitAttachmentId IS INITIAL.
         TRY.
-            " Generating a C32 UUID as a placeholder since Dmsid is CHAR(255)
-            <ls_svatt>-Dmsid = cl_system_uuid=>create_uuid_c32_static( ).
+            <lfs_svatt>-SiteVisitAttachmentId = cl_system_uuid=>create_uuid_x16_static( ).
           CATCH cx_uuid_error.
             CONTINUE.
         ENDTRY.
 
         " Map the parent keys from the temporary buffer
-        <ls_svatt>-SiteId    = <ls_svatt>-%tmp-SiteId.
-        <ls_svatt>-RequestId = <ls_svatt>-%tmp-RequestId.
+        <lfs_svatt>-SiteId    = <lfs_svatt>-%tmp-SiteId.
+        <lfs_svatt>-RequestId = <lfs_svatt>-%tmp-RequestId.
       ENDIF.
     ENDLOOP.
 
     " =====================================================================
-    " 6. GRANDCHILD: Site Visit Nomination
+    " 4.2. GRANDCHILD: Site Visit Nomination
     " =====================================================================
-    LOOP AT mapped-sitevisitnom ASSIGNING FIELD-SYMBOL(<ls_svnom>).
-      IF <ls_svnom>-NominationId IS INITIAL.
+    LOOP AT mapped-sitevisitnom ASSIGNING FIELD-SYMBOL(<lfs_svnom>).
+      IF <lfs_svnom>-NominationId IS INITIAL.
         TRY.
-            <ls_svnom>-NominationId = cl_system_uuid=>create_uuid_x16_static( ).
+            <lfs_svnom>-NominationId = cl_system_uuid=>create_uuid_x16_static( ).
           CATCH cx_uuid_error.
             CONTINUE.
         ENDTRY.
 
         " Map the parent keys from the temporary buffer
-        <ls_svnom>-Id        = <ls_svnom>-%tmp-Id.
-        <ls_svnom>-RequestId = <ls_svnom>-%tmp-RequestId.
+        <lfs_svnom>-Id        = <lfs_svnom>-%tmp-Id.
+        <lfs_svnom>-RequestId = <lfs_svnom>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 5. CHILD: DigiSignRoot
+    " =====================================================================
+    LOOP AT mapped-digisignroot ASSIGNING FIELD-SYMBOL(<lfs_ds_root>).
+      IF <lfs_ds_root>-DigisignId IS INITIAL.
+        TRY.
+            <lfs_ds_root>-DigisignId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+        ENDTRY.
+        <lfs_ds_root>-RequestId = <lfs_ds_root>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 5.1. GRANDCHILD: DigiSignAgency
+    " =====================================================================
+    LOOP AT mapped-digisignagency ASSIGNING FIELD-SYMBOL(<lfs_ds_agen>).
+      IF <lfs_ds_agen>-AgencyId IS INITIAL.
+        TRY.
+            <lfs_ds_agen>-AgencyId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+        ENDTRY.
+        <lfs_ds_agen>-DigisignId = <lfs_ds_agen>-%tmp-DigisignId.
+        <lfs_ds_agen>-RequestId  = <lfs_ds_agen>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 5.2. GRANDCHILD: DigiSignAttachment
+    " =====================================================================
+    LOOP AT mapped-digisignattachment ASSIGNING FIELD-SYMBOL(<lfs_ds_att>).
+      IF <lfs_ds_att>-DigitalAttachmentId IS INITIAL.
+        TRY.
+            <lfs_ds_att>-DigitalAttachmentId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+        ENDTRY.
+        <lfs_ds_att>-DigisignId = <lfs_ds_att>-%tmp-DigisignId.
+        <lfs_ds_att>-RequestId  = <lfs_ds_att>-%tmp-RequestId.
       ENDIF.
     ENDLOOP.
 
@@ -342,8 +560,8 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
     " VARIABLE DECLARATIONS
     " =====================================================================
     " Variables for DMS Background Process
-    DATA: lo_dms_op     TYPE REF TO zcl_refx_bgpf_gl_dms_up,
-          lt_dms_create TYPE zcl_refx_bgpf_gl_dms_up=>tt_context.
+    DATA: lo_dms_op    TYPE REF TO zcl_refx_bgpf_gl_dms_up,
+          lt_dms_queue TYPE zcl_refx_bgpf_gl_dms_up=>tt_context.
 
     " Variables for SBPA Background Process
     DATA: lo_sbpa_op TYPE REF TO zcl_refx_bgpf_gl_sbpa,
@@ -378,7 +596,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
     ENDIF.
 
     " =====================================================================
-    " 3. HANDLE DMS ATTACHMENT UPLOAD TRIGGER (For Submitted Requests)
+    " 3. QUEUE MAIN REQUEST ATTACHMENTS (On Submission)
     " =====================================================================
     " If any requests were officially submitted, we gather ALL their pending attachments
     IF lt_submitted_requests IS NOT INITIAL.
@@ -392,24 +610,15 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
       LOOP AT lt_attachments_to_upload INTO DATA(ls_att).
         " Only trigger upload if there is physical file content in HANA
         IF ls_att-Content IS NOT INITIAL.
-          APPEND VALUE #( requestid    = ls_att-RequestId
+          APPEND VALUE #( entity_type  = 'REQ'
+                          requestid    = ls_att-RequestId
                           attachmentid = ls_att-AttachmentId
                           content      = ls_att-Content
                           filename     = ls_att-Filename
                           mimetype     = ls_att-Mimetype
-                        ) TO lt_dms_create.
+                        ) TO lt_dms_queue.
         ENDIF.
       ENDLOOP.
-
-      IF lt_dms_create IS NOT INITIAL.
-        TRY.
-            lo_dms_op = NEW zcl_refx_bgpf_gl_dms_up( ).
-            lo_dms_op->set_context_data( it_context = lt_dms_create ).
-            cl_bgmc_process_factory=>get_default( )->create( )->set_name( 'GLDMSAttachUpload' )->set_operation( lo_dms_op )->save_for_execution( ).
-          CATCH cx_bgmc ##NO_HANDLER.
-            " Handle queue registration failure
-        ENDTRY.
-      ENDIF.
 
       " =====================================================================
       " 4. HANDLE SBPA WORKFLOW TRIGGER (For Submitted Requests)
@@ -424,17 +633,10 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
         TRY.
             lo_sbpa_op = NEW zcl_refx_bgpf_gl_sbpa( ).
 
-            " Get the current user's formatted name
-            DATA lv_user_name TYPE string.
-            TRY.
-                lv_user_name = cl_abap_context_info=>get_user_formatted_name( ).
-              CATCH cx_abap_context_info_error ##NO_HANDLER.
-            ENDTRY.
-
             " Set context for the workflow
             lo_sbpa_op->set_context_data(
               requestid   = CONV string( ls_full_req-RequestId )
-              submittedby = lv_user_name
+              submittedby = CONV string( ls_full_req-Initiatorfullname )
             ).
 
             " Queue the operation in bgPF
@@ -449,7 +651,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
     ENDIF.
 
     " =====================================================================
-    " 5. HANDLE DMS ATTACHMENT UPLOAD TRIGGER (For Direct API/UI Additions)
+    " 5. QUEUE MAIN REQUEST ATTACHMENTS (For Direct API/UI Additions)
     " =====================================================================
     IF create-reqattachment IS NOT INITIAL.
 
@@ -468,44 +670,81 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
 
       DATA lt_dms_create_api TYPE zcl_refx_bgpf_gl_dms_up=>tt_context.
 
-      LOOP AT create-reqattachment ASSIGNING FIELD-SYMBOL(<lfs_attachment>).
+      LOOP AT create-reqattachment ASSIGNING FIELD-SYMBOL(<lfs_req_att>).
         " Skip if there's no content to upload
-        IF <lfs_attachment>-Content IS INITIAL.
+        IF <lfs_req_att>-Content IS INITIAL.
           CONTINUE.
         ENDIF.
 
         " === GUARD 1: DOUBLE TRIGGER PREVENTION ===
         " If this request was JUST submitted in this transaction,
         " the lt_submitted_requests block above already queued this file.
-        IF line_exists( lt_submitted_requests[ table_line = <lfs_attachment>-RequestId ] ).
+        IF line_exists( lt_submitted_requests[ table_line = <lfs_req_att>-RequestId ] ).
           CONTINUE.
         ENDIF.
 
         " === GUARD 2: DRAFT PREVENTION ===
         " If the parent is still a Draft, do not upload yet.
-        READ TABLE lt_parents INTO DATA(ls_parent) WITH KEY entity COMPONENTS RequestId = <lfs_attachment>-RequestId.
+        READ TABLE lt_parents INTO DATA(ls_parent) WITH KEY entity COMPONENTS RequestId = <lfs_req_att>-RequestId.
         IF sy-subrc = 0 AND ( ls_parent-Statuscode = '01' OR ls_parent-Statuscode IS INITIAL ).
           CONTINUE.
         ENDIF.
 
-        APPEND VALUE #(
-          requestid    = <lfs_attachment>-RequestId
-          attachmentid = <lfs_attachment>-AttachmentId
-          content      = <lfs_attachment>-Content
-          filename     = <lfs_attachment>-Filename
-          mimetype     = <lfs_attachment>-Mimetype
-        ) TO lt_dms_create_api.
+        APPEND VALUE #( entity_type  = 'REQ'
+                        requestid    = <lfs_req_att>-RequestId
+                        attachmentid = <lfs_req_att>-AttachmentId
+                        content      = <lfs_req_att>-Content
+                        filename     = <lfs_req_att>-Filename
+                        mimetype     = <lfs_req_att>-Mimetype ) TO lt_dms_queue.
       ENDLOOP.
 
-      " Only schedule BgPF if we have valid files to process
-      IF lt_dms_create_api IS NOT INITIAL.
-        TRY.
-            DATA(lo_dms_op_api) = NEW zcl_refx_bgpf_gl_dms_up( ).
-            lo_dms_op_api->set_context_data( it_context = lt_dms_create_api ).
-            cl_bgmc_process_factory=>get_default( )->create( )->set_name( 'GLDMSAttachAPIUpload' )->set_operation( lo_dms_op_api )->save_for_execution( ).
-          CATCH cx_bgmc INTO DATA(lx_bgmc_api) ##NO_HANDLER.
-        ENDTRY.
-      ENDIF.
+    ENDIF.
+
+    " =====================================================================
+    " 6. QUEUE SITE VISIT ATTACHMENTS (From SBPA Task/UI)
+    " =====================================================================
+    IF create-sitevisitattachment IS NOT INITIAL.
+      LOOP AT create-sitevisitattachment ASSIGNING FIELD-SYMBOL(<lfs_sv_att>) WHERE Content IS NOT INITIAL.
+        APPEND VALUE #( entity_type  = 'SV'
+                        requestid    = <lfs_sv_att>-RequestId
+                        siteid       = <lfs_sv_att>-SiteId
+                        attachmentid = <lfs_sv_att>-SiteVisitAttachmentId
+                        content      = <lfs_sv_att>-Content
+                        filename     = <lfs_sv_att>-Filename
+                        mimetype     = <lfs_sv_att>-Mimetype ) TO lt_dms_queue.
+      ENDLOOP.
+    ENDIF.
+
+    " =====================================================================
+    " 7. QUEUE DIGITAL SIGNATURE ATTACHMENTS (From SBPA Task/UI)
+    " =====================================================================
+    IF create-digisignattachment IS NOT INITIAL.
+      LOOP AT create-digisignattachment ASSIGNING FIELD-SYMBOL(<lfs_digi_att>) WHERE Content IS NOT INITIAL.
+        APPEND VALUE #( entity_type  = 'DIGI'
+                        requestid    = <lfs_digi_att>-RequestId
+                        digisignid   = <lfs_digi_att>-DigisignId
+                        attachmentid = <lfs_digi_att>-DigitalAttachmentId
+                        content      = <lfs_digi_att>-Content
+                        filename     = <lfs_digi_att>-Filename
+                        mimetype     = <lfs_digi_att>-Mimetype ) TO lt_dms_queue.
+      ENDLOOP.
+    ENDIF.
+
+    " =====================================================================
+    " 8. EXECUTE UNIFIED BGPF BACKGROUND UPLOAD
+    " =====================================================================
+    IF lt_dms_queue IS NOT INITIAL.
+      TRY.
+          lo_dms_op = NEW zcl_refx_bgpf_gl_dms_up( ).
+          lo_dms_op->set_context_data( it_context = lt_dms_queue ).
+
+          cl_bgmc_process_factory=>get_default( )->create(
+            )->set_name( 'GL_Universal_DMS_Upload'
+            )->set_operation( lo_dms_op
+            )->save_for_execution( ).
+
+        CATCH cx_bgmc INTO lx_bgmc ##NO_HANDLER.
+      ENDTRY.
     ENDIF.
 
   ENDMETHOD.

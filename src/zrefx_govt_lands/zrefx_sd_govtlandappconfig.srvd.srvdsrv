@@ -1,0 +1,5 @@
+@ObjectModel.leadingEntity.name: 'ZC_GovtlandAppConfig_S'
+define service ZREFX_SD_GOVTLANDAPPCONFIG {
+  expose ZC_GOVTLANDAPPCONFIG_S as GovtlandAppConfi_S;
+  expose ZC_GOVTLANDAPPCONFIG as GovtlandAppConfig;
+}

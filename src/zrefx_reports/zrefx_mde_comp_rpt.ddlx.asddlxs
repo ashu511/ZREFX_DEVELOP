@@ -5,19 +5,29 @@
 }
 annotate view ZREFX_C_COMP_RPT with
 {
+
+
   @EndUserText.label: 'Complaint ID'
-  @UI.lineItem: [{ position: 10 }]
+  @UI: { lineItem: [ { position: 10 } ],
+  identification: [{ position: 10 }],
+  selectionField: [ { position: 10 } ]
+       }
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_ID_VH', element: 'ComplaintId' } }]
   ComplaintId;
 
   // Single Selection Field (Filter) + F4 Value Help
   @EndUserText.label: 'Complaint Status'
-  @UI.selectionField: [{ position: 10 }]
+  @UI.selectionField: [{ position: 20 }]
   @UI.textArrangement: #TEXT_ONLY
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Value' } }]
   @UI.lineItem: [{ position: 20 }]
   Status;
 
+
   @EndUserText.label: 'Vendor ID'
+  @UI.selectionField: [{ position: 30 }]
+  @UI.textArrangement: #TEXT_ONLY
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_VENDOR_VH', element: 'VendorId' } }]
   @UI.lineItem: [{ position: 30 }]
   Vendorid;
 
@@ -25,11 +35,19 @@ annotate view ZREFX_C_COMP_RPT with
   @UI.lineItem: [{ position: 40 }]
   Vendorcompanyname;
 
+  
   @EndUserText.label: 'Complaint Category'
-  @UI.lineItem: [{ position: 50 }]
+  @UI.selectionField: [{ position: 40 }]
+  @UI.textArrangement: #TEXT_ONLY
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_COMPCAT', element: 'Value' } }]
+  @UI.lineItem: [{ position: 40 }]
+  
   Complaintcategory;
 
   @EndUserText.label: 'Created Date'
+  @UI.selectionField: [{ position: 60 }]
+  @UI.textArrangement: #TEXT_ONLY
+
   @UI.lineItem: [{ position: 60 }]
   Createddate;
 

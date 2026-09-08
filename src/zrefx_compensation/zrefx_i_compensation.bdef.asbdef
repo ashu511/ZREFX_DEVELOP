@@ -1,6 +1,5 @@
 managed implementation in class zbp_refx_i_compensation unique;
 strict ( 2 );
-
 define behavior for ZREFX_I_COMPENSATION //alias <alias_name>
 persistent table zrefx_compns
 lock master
@@ -38,6 +37,16 @@ with additional save
       Contactmobile           = contactmobile;
       Vendorregistrationno    = vendorregistrationno;
       Contactemail            = contactemail;
+      NationalId              = national_id;
+      CRNumber                = cr_number;
+      poa                     = poa;
+      LocationGis             = location_gis;
+      TitleDeedDateH          = title_deed_date_h;
+      TitleDeedDateG          = title_deed_date_g;
+      FinancialImpact         = financialimpact;
+      HeirScertificateNo      = heirscertificateno;
+      IBAN                    = iban;
+      DateOfIssue             = dateofissue;
       Legalflag               = Legalflag;
       PaymentTerm             = paymentterm;
       BudgetCheck             = budgetcheck;
@@ -59,7 +68,7 @@ with additional save
       Titledeedno             = titledeedno;
       City                    = city;
       OtherCity               = othercity;
-      Compnssubject            = compnssubject;
+      Compnssubject           = compnssubject;
       Incidentdate            = incidentdate;
       Requestedpaymentdate    = requestedpaymentdate;
       Detaileddescription     = detaileddescription;
@@ -137,6 +146,7 @@ with additional save
       CompensationId     = compns_id;
       LogUuid            = log_uuid;
       WfInstanceId       = wf_instance_id;
+      StepCount          = stepcount;
       CurrentOwnerDesig  = currentownerdesig;
       Comments           = comments;
       OrganizationField  = organization_field;

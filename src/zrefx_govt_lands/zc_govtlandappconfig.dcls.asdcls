@@ -1,0 +1,5 @@
+@MappingRole: true
+define role ZC_GovtlandAppConfig {
+  grant select on ZC_GovtlandAppConfig
+  where INHERITING CONDITIONS FROM ENTITY ZI_GovtlandAppConfig;
+}

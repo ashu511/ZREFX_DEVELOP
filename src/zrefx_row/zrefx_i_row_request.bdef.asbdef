@@ -1,10 +1,9 @@
 managed implementation in class zbp_refx_i_row_request unique;
 strict ( 2 );
-
 define behavior for ZREFX_I_ROW_REQUEST alias Row
 persistent table zrefx_row
 lock master
-authorization master ( instance )
+authorization master ( global )
 late numbering
 //etag master <field_name>
 with additional save
@@ -14,26 +13,31 @@ with additional save
   delete;
   field ( readonly ) RequestId;
   field ( mandatory ) Statuscode;
-
   determination fetchRequestTypeBeforeSave on modify { create; }
-
   association _RequestAttachments { create; }
-  //  association _WorkflowInstance { create; }
   association _ROWWorkflowInfo { create; }
   association _SiteVisit { create; }
-
+  association _DigiSignRoot { create; }
   mapping for zrefx_row
     {
       RequestId                  = request_id;
       Actualcompletiondate       = actualcompletiondate;
       Additionalcomments         = additionalcomments;
-      Approvalstatus             = approvalstatus;
-      Approvalstatuscode         = approvalstatuscode;
+      //      Approvalstatus             = approvalstatus;
+      //      Approvalstatuscode         = approvalstatuscode;
+      DigitalSignstatusCode      = digitalsignstatuscode;
+      DigitalSignstatusText      = digitalsignstatustext;
+      SE_Land                    = se_land;
+      GOV_Land                   = gov_land;
+      Private_Land               = private_land;
       Areasqmrequested           = areasqmrequested;
       Businessarea               = businessarea;
       Initiatorid                = initiatorid;
       Initiatorfullname          = initiatorfullname;
       Initiatororganization      = initiatororganization;
+      InitiatorOrgTxtEA          = initiator_org_txt_ea;
+      InitiatoOrgTxtAR           = initiator_org_txt_ar;
+      InitiatorFullNameAR        = initiatorfullname_ar;
       Employeenumber             = employeenumber;
       Emailaddress               = emailaddress;
       Contactnumber              = contactnumber;
@@ -109,13 +113,14 @@ with additional save
       RERevEmail                 = re_reviewer_email;
       REQFocalPoint              = req_focal_point;
       REQFocalPointEmail         = req_focal_point_email;
+      REReviewerName             = re_reviewer_name;
+      REQFocalPointName          = req_focal_point_name;
+      REQFocalPointContact       = req_focal_point_contact;
+      REQFocalAccepted           = req_focal_accepted;
     }
-
-
 }
 
-
-define behavior for ZREFX_I_ROW_REQUEST_ATTACHMENT alias Attachments
+define behavior for ZREFX_I_ROW_REQUEST_ATTACHMENT alias ReqAttachment
 persistent table zrefx_row_req_a
 lock dependent by _ROWRequest
 authorization dependent by _ROWRequest
@@ -127,6 +132,11 @@ with additional save
   delete;
   field ( readonly ) RequestId, AttachmentId;
   action updateDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
+
+  static action download
+    parameter ZREFX_A_DMS_COM_DOW_IN
+    result [1] ZREFX_A_DMS_COM_DOW_OUT;
+
   association _ROWRequest;
   mapping for zrefx_row_req_a
     {
@@ -146,12 +156,12 @@ with additional save
     }
 }
 
-
-define behavior for ZREFX_I_WF_ROW //alias <alias_name>
+define behavior for ZREFX_I_WF_ROW alias ROWWorkflowInfo
 persistent table zrefx_wf_row
 lock dependent by _RowWorkflow
 authorization dependent by _RowWorkflow
 late numbering
+with additional save
 //etag master <field_name>
 {
   update;
@@ -159,28 +169,28 @@ late numbering
   field ( readonly ) LogUuid, RequestId;
   association _RowWorkflow;
   determination updateParentStatus on modify { create; }
+//  determination updateStepCount on modify { update; }
   mapping for zrefx_wf_row
     {
-      RequestId          = request_id;
-      LogUuid            = log_uuid;
-      WfInstanceId       = wf_instance_id;
-      Approvalstep       = approvalstep;
-      Approvalstepdesc   = approvalstepdesc;
-      ApproverEmail      = approver_email;
-      CurrentStatus      = current_status;
-      CurrentOwner       = current_owner;
-      Currentownerdesig  = currentownerdesig;
-      OrganizationField  = organization_field;
-      Comments           = comments;
-      Region             = region;
-      SubmissionFromDate = submission_from_date;
-      SubmissionToDate   = submission_to_date;
-      DecisionOutcome    = decision_outcome;
+      RequestId         = request_id;
+      LogUuid           = log_uuid;
+      WfInstanceId      = wf_instance_id;
+      StepCount         = stepcount;
+      Approvalstep      = approvalstep;
+      Approvalstepdesc  = approvalstepdesc;
+      ApproverEmail     = approver_email;
+      CurrentStatus     = current_status;
+      CurrentOwner      = current_owner;
+      Currentownerdesig = currentownerdesig;
+      OrganizationField = organization_field;
+      Comments          = comments;
+      Region            = region;
+      SubmissionDate    = submissiondate;
+      DecisionOutcome   = decision_outcome;
     }
 }
 
-
-define behavior for ZREFX_I_ROW_SITEVISIT //alias <alias_name>
+define behavior for ZREFX_I_ROW_SITEVISIT alias SiteVisit
 persistent table zrefx_row_sitevi
 lock dependent by _Row
 authorization dependent by _Row
@@ -192,62 +202,58 @@ late numbering
   field ( readonly ) Id, RequestId;
   association _Row;
   association _SiteAttachments { create; }
-
   association _SiteVisitNom { create; }
   mapping for zrefx_row_sitevi
     {
-      Id                   = Id;
-      RequestId            = request_id;
-      Nomination           = nomination;
-      Plannedvisitdatetime = plannedvisitdatetime;
-      Actualvisitdatetime  = actualvisitdatetime;
-      Engineer             = engineer;
-      Statuscode           = statuscode;
-      Status               = status;
-      Reports              = reports;
-      Widthmmeasured       = widthmmeasured;
-      Lengthmmeasured      = lengthmmeasured;
-      Areasqmmeasured      = areasqmmeasured;
-      Obstacles            = obstacles;
-      Safetyobservations   = safetyobservations;
-      Sitenotes            = sitenotes;
-      Department           = department;
-      Userid               = userid;
-      Username             = username;
-      Title                = title;
+      Id                = id;
+      RequestId         = request_id;
+      ProposedVisitDate = proposed_visit_date;
+      ReportingTime     = reporting_time;
+      Remarks           = remarks;
+      AgreedDate        = agreed_date;
+      GisLocationLink   = gis_location_link;
+      OutcomeMom        = outcome_mom;
+      OutcomePhotos     = outcome_photos;
+      OutcomeGis        = outcome_gis;
     }
 }
 
-define behavior for ZREFX_I_ROW_SITEVISIT_ATT //alias <alias_name>
+define behavior for ZREFX_I_ROW_SITEVISIT_ATT alias SiteVisitAttachment
 persistent table zrefx_row_visita
 lock dependent by _ROW
 authorization dependent by _ROW
 late numbering
+with additional save
 //etag master <field_name>
+
 {
   update;
   delete;
-  field ( readonly ) RequestId, Dmsid, SiteId;
+  field ( readonly ) RequestId, SiteVisitAttachmentId, SiteId;
   association _SiteVisit;
   association _ROW;
+  // Action to allow BgPF Class: zcl_refx_bgpf_row_dms_up to update DMSID
+  action updateSvDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
   mapping for zrefx_row_visita
     {
-      RequestId    = request_id;
-      Dmsid        = dmsid;
-      SiteId       = siteid;
-      Category     = category;
-      CreatedAt    = created_at;
-      CreatedBy    = created_by;
-      DocumentType = documenttype;
-      Documentname = documentname;
-      Filename     = filename;
-      Mediatype    = mediatype;
-      Notes        = notes;
+      RequestId             = request_id;
+      SiteVisitAttachmentId = attachment_id;
+      Dmsid                 = dmsid;
+      SiteId                = siteid;
+      Category              = category;
+      Documentname          = documentname;
+      DocumentType          = documenttype;
+      Filename              = filename;
+      Mediatype             = mediatype;
+      Mimetype              = mimetype;
+      Content               = content;
+      Notes                 = notes;
+      CreatedBy             = created_by;
+      CreatedAt             = created_at;
     }
 
 }
-
-define behavior for ZREFX_I_ROW_SITEVISITNOM //alias <alias_name>
+define behavior for ZREFX_I_ROW_SITEVISITNOM alias SiteVisitNom
 persistent table zrefx_row_svn
 lock dependent by _ROW
 authorization dependent by _ROW
@@ -256,34 +262,182 @@ late numbering
 {
   update;
   delete;
-  field ( readonly ) Id, RequestId;
+  field ( readonly ) Id, NominationId, RequestId;
   association _SiteVisit;
   association _ROW;
   mapping for zrefx_row_svn
     {
-      Id                = id;
-      RequestId         = request_id;
-      Nominatedby       = nominatedby;
-      Nominatedat       = nominatedat;
-      Engineer          = engineer;
-      Visitreason       = visitreason;
-      Priority          = priority;
-      Preoposeddatetime = preoposeddatetime;
-      Agreeddatetime    = agreeddatetime;
-      Notes             = notes;
-      Status            = status;
-      Statuscode        = statuscode;
-      Acceptedby        = acceptedby;
-      Acceptedat        = acceptedat;
-      Acceptancecomment = acceptancecomment;
-      Declinereason     = declinereason;
-      Department        = department;
-      UserId            = userid;
-      UserName          = username;
-      Title             = title;
-      Division          = division;
-      EmailId           = emailid;
-      ContactNo         = contactno;
+      Id           = id;
+      NominationId = nomid;
+      RequestId    = request_id;
+      Nominatedby  = nominatedby;
+      Nominatedat  = nominatedat;
+      Entity       = entity;
+      FirstName    = firstname;
+      LastName     = lastname;
+      EmailId      = emailid;
+      ContactNo    = contactno;
     }
 
+}
+define behavior for ZREFX_I_ROW_DIGISIGN_ROOT alias DigiSignRoot
+persistent table zrefx_row_digirt
+lock dependent by _ROWRequest
+authorization dependent by _ROWRequest
+late numbering
+{
+  update;
+  delete;
+  field ( readonly ) RequestId, DigisignId;
+
+  association _ROWRequest;
+  association _Agencies { create; }
+  association _Attachments { create; }
+  association _LandClassifications { create; }
+  mapping for zrefx_row_digirt
+    {
+      RequestId     = request_id;
+      DigisignId    = digisign_id;
+      DigiSignReqId = digisign_reqid;
+      Title         = title;
+      Statuscode    = statuscode;
+      CreatedBy     = created_by;
+      CreatedAt     = created_at;
+    }
+}
+
+define behavior for ZREFX_I_ROW_DIGISIGN_AGENCY alias DigiSignAgency
+persistent table zrefx_row_digiag
+lock dependent by _ROWRequest
+authorization dependent by _ROWRequest
+late numbering
+{
+  update;
+  delete;
+  field ( readonly ) RequestId, DigisignId, AgencyId;
+
+  association _ROWRequest;
+  association _DigiSignRoot;
+
+  mapping for zrefx_row_digiag
+    {
+      RequestId     = request_id;
+      DigisignId    = digisign_id;
+      AgencyId      = agency_id;
+      AgencyName    = agency_name;
+      ContactMobile = contact_mobile;
+      Email         = email;
+      Statuscode    = statuscode;
+      Remarks       = remarks;
+      CreatedBy     = created_by;
+      CreatedAt     = created_at;
+    }
+}
+
+define behavior for ZREFX_I_ROW_DIGITAL_ATT alias DigiSignAttachment
+persistent table zrefx_row_digi_a
+lock dependent by _ROWRequest
+authorization dependent by _ROWRequest
+late numbering
+with additional save
+{
+  update;
+  delete;
+  field ( readonly ) RequestId, DigisignId, DigitalAttachmentId;
+
+  association _ROWRequest;
+  association _DigiSignRoot;
+
+  // Action to allow BgPF Class to update DMSID
+  action updateDigiDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
+
+  mapping for zrefx_row_digi_a
+    {
+      RequestId             = request_id;
+      DigisignId            = digisign_id;
+      DigitalAttachmentId   = digital_attachment_id;
+      Dmsid                 = dmsid;
+      Digitalsignstatuscode = digitalsignstatuscode;
+      Digitalsignstatustext = digitalsignstatustext;
+      Category              = category;
+      Filename              = filename;
+      Mimetype              = mimetype;
+      Content               = content;
+      Notes                 = notes;
+      CreatedAt             = created_at;
+      CreatedBy             = created_by;
+    }
+}
+
+define behavior for ZREFX_I_ROW_LC alias LandClassification
+persistent table zrefx_row_landc
+lock dependent by _ROWRequest
+authorization dependent by _ROWRequest
+late numbering
+with additional save
+{
+
+  update;
+  delete;
+  field ( readonly ) RequestId, DigisignId, LandClassificationId;
+  field ( mandatory ) Title, StatusCode;
+
+  association _ROWRequest;
+  association _DigiSignRoot;
+  association _LandClassAttachments { create; }
+
+  mapping for zrefx_row_landc
+    {
+      RequestId            = request_id;
+      DigisignId           = digisign_id;
+      LandClassificationId = landclassification_id;
+      Title                = title;
+      StatusCode           = statuscode;
+      SeLand               = se_land;
+      GovLand              = gov_land;
+      PrivateLand          = private_land;
+      CreatedBy            = created_by;
+      CreatedAt            = created_at;
+    }
+}
+
+
+define behavior for ZREFX_I_ROW_LC_ATT alias LandClassAttachment
+persistent table zrefx_row_lc_att
+lock dependent by _ROWRequest
+authorization dependent by _ROWRequest
+late numbering
+with additional save
+{
+
+  update;
+  delete;
+  field ( readonly ) RequestId, DigisignId, LcAttachmentId, LandClassificationId;
+  field ( mandatory ) FileName, Category;
+
+  action updateLcDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
+
+  //  static action downloadLc
+  //    parameter ZREFX_A_DMS_COM_DOW_IN
+  //    result [1] ZREFX_A_DMS_COM_DOW_OUT;
+
+  association _ROWRequest;
+  association _DigiSignRoot;
+  association _LandClassification;
+
+  mapping for zrefx_row_lc_att
+    {
+      RequestId            = request_id;
+      DigisignId           = digisign_id;
+      LandClassificationId = landclassification_id;
+      LcAttachmentId       = lc_attachment_id;
+      DmsId                = dmsid;
+      Category             = category;
+      FileName             = filename;
+      MimeType             = mimetype;
+      Content              = content;
+      Notes                = notes;
+      CreatedBy            = created_by;
+      CreatedAt            = created_at;
+    }
 }

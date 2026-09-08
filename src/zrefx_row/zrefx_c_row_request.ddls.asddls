@@ -27,6 +27,14 @@ define root view entity ZREFX_C_ROW_REQUEST
       Initiatorfullname,
       @EndUserText.label: 'Initiator organization'
       Initiatororganization,
+
+      @EndUserText.label: 'Initiator organization Text'
+      InitiatorOrgTxtEA,
+      @EndUserText.label: 'Initiator organization Text'
+      InitiatoOrgTxtAR,
+      @EndUserText.label: 'Initiator Full Name AR'
+
+      InitiatorFullNameAR,
       @EndUserText.label: 'Employe enumber'
       Employeenumber,
       @EndUserText.label: 'Email address'
@@ -50,11 +58,17 @@ define root view entity ZREFX_C_ROW_REQUEST
       @EndUserText.label: 'Current Step Changed At'
       Currentstepchangedat,
 
-      @EndUserText.label: 'Approval Status Code'
-      Approvalstatuscode,
 
-      @EndUserText.label: 'Approval Status'
-      Approvalstatus,
+      @EndUserText.label: 'Digital Signstatus Code'
+      DigitalSignstatusCode   as DigitalSignstatusCode,
+      @EndUserText.label: 'Digital Signstatus Text'
+      DigitalSignstatusText   as DigitalSignstatusText,
+      @EndUserText.label: 'SE Land'
+      SE_Land                 as SE_Land,
+      @EndUserText.label: 'GOV land'
+      GOV_Land                as GOV_Land,
+      @EndUserText.label: 'Private Land'
+      Private_Land            as Private_Land,
 
       @EndUserText.label: 'Current Processor Role'
       Currentprocessorrole,
@@ -191,8 +205,8 @@ define root view entity ZREFX_C_ROW_REQUEST
       @EndUserText.label: 'User Name'
       Username,
 
-//      @EndUserText.label: 'Current Step Description'
-//      CurrentStepDesc,
+      //      @EndUserText.label: 'Current Step Description'
+      //      CurrentStepDesc,
 
       @EndUserText.label: 'Current Processor Name'
       Currentprocessorname,
@@ -200,11 +214,11 @@ define root view entity ZREFX_C_ROW_REQUEST
       @EndUserText.label: 'Current Processor Department'
       Currentprocessordepartment,
 
-//      @EndUserText.label: 'Milestone Description'
-//      MileStoneDescription,
+      //      @EndUserText.label: 'Milestone Description'
+      //      MileStoneDescription,
 
-//      @EndUserText.label: 'Milestone'
-//      Milestone,
+      //      @EndUserText.label: 'Milestone'
+      //      Milestone,
       @EndUserText.label: 'Site Area'
       Sitearea,
       @EndUserText.label: 'City'
@@ -222,7 +236,7 @@ define root view entity ZREFX_C_ROW_REQUEST
       @EndUserText.label: 'Consent Date'
       ConsentDate,
       Workflowinstanceid,
-//      MilestoneSequence,
+      //      MilestoneSequence,
       @EndUserText.label: 'Requester Organization'
       RequestorOrg,
       @EndUserText.label: 'Requester Organization Text'
@@ -244,21 +258,26 @@ define root view entity ZREFX_C_ROW_REQUEST
       @EndUserText.label: 'Requester Focal Point Email'
       REQFocalPointEmail,
 
-//      _Proposal           : redirected to composition child ZREFX_C_ROW_PROPOSAL,
+
+      @EndUserText.label: 'RE Reviewer Name'
+      REReviewerName,
+
+      @EndUserText.label: 'REQ Focal Point Name'
+      REQFocalPointName,
+
+      @EndUserText.label: 'REQ Focal Point Contact'
+      REQFocalPointContact,
+
+      @EndUserText.label: 'REQ Focal Point Accepted'
+      REQFocalAccepted,
+
+
       _RequestAttachments : redirected to composition child ZREFX_C_ROW_REQUEST_ATTACHMENT,
-//      _Clarifications     : redirected to composition child ZREFX_C_ROW_CLARIFICATION,
-//      _LandAllocations    : redirected to composition child ZREFX_C_ROW_LAND_ALLOCATION,
-//      _WorkflowInstance   : redirected to composition child ZREFX_C_ROW_WORKFLOW_INSTANCE,
+
       _ROWWorkflowInfo    : redirected to composition child ZREFX_C_WF_ROW,
-        _SiteVisit : redirected to composition child ZREFX_C_ROW_SITEVISIT,
-//      _StepMilestone,
-//      _ProcessorRole,
-      // _UserRef,
-//      _StationType,
-//      _RequestType,
-      //_Status,
+      _SiteVisit          : redirected to composition child ZREFX_C_ROW_SITEVISIT,
+//      _Agencies           : redirected to composition child ZREFX_C_ROW_AGEN,
+      _DigiSignRoot       : redirected to composition child ZREFX_C_ROW_DIGISIGN_ROOT,
       _City,
-//      _Subsidiary,
-//      _Workflow,
       _StatusText
 }

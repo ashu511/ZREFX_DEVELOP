@@ -7,7 +7,7 @@ CLASS zcl_refx_bgpf_row_sbpa DEFINITION
 
     METHODS set_context_data
       IMPORTING requestid   TYPE zrefx_i_row_request-RequestId
-                submittedby TYPE zrefx_i_row_request-Currentprocessoruser OPTIONAL.
+                submittedby TYPE zrefx_i_row_request-Initiatorfullname  OPTIONAL.
 
     INTERFACES if_serializable_object .
     INTERFACES if_bgmc_operation .
@@ -51,11 +51,13 @@ CLASS zcl_refx_bgpf_row_sbpa IMPLEMENTATION.
     DATA(lv_inbox_url) = lo_config->get_sbpa_inbox_url( ).
     " Insert Inbox URL to SBPA Context
     gs_context-inbox_url = lv_inbox_url.
+
     " =======================================================================
     " 1. BUILD SBPA JSON PAYLOAD
     " =======================================================================
     DATA(ls_payload) = VALUE ty_sbpa_payload(
       definition_id = lv_wf_def "'sa30.sec-rs-dev-6durkmdm.re06rightofwayprocess.rightOfWayProcess'
+*      definition_id = 'sa30.sec-rs-dev-6durkmdm.re06rightofwayprocess.rightOfWayProcess'
       context       = gs_context
     ).
     " Serialize to JSON exactly like the Complaints app
@@ -65,6 +67,7 @@ CLASS zcl_refx_bgpf_row_sbpa IMPLEMENTATION.
       pretty_name   = /ui2/cl_json=>pretty_mode-camel_case
       name_mappings = VALUE /ui2/cl_json=>name_mappings(
                         ( abap = 'ROW_ID' json = 'row_id' )
+                         ( abap = 'INBOX_URL' json = 'INBOXURL' )
                       )
     ).
 
@@ -85,7 +88,7 @@ CLASS zcl_refx_bgpf_row_sbpa IMPLEMENTATION.
 *        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = 'bRxySNt3ahOYqHKszaT0cSgKWVCgb4lE' ).
         lo_request->set_header_field( i_name = 'irpa-api-key' i_value = lv_api_key ).
         lo_request->set_uri_path( '/workflow/rest/v1/workflow-instances' ).
-*        lo_request->set_query( query = 'environmentId=newrealestate' ). " Exact environment ID
+*        lo_request->set_query( query = 'environmentId=testing' ). " Exact environment ID
         DATA(lv_query_string) = |environmentId={ lv_env_id }|.
         lo_request->set_query( query = lv_query_string ).
 
@@ -118,27 +121,26 @@ CLASS zcl_refx_bgpf_row_sbpa IMPLEMENTATION.
 
             " Use RAP EML (Local Mode) to insert the log into zrefx_gl_workin.
             " adjust_numbers will automatically generate the 'Objectid' UUID!
-*            MODIFY ENTITIES OF zrefx_i_row_request
-*                 ENTITY Row
-*                   CREATE BY \_WorkflowInstance
-*                   FIELDS ( ApprovalStep ApprovalStepDesc WfInstanceId CurrentStatus CurrentOwner SubmissionDate )
-*                   WITH VALUE #( ( RequestId = mv_requestid
-*                                   %target = VALUE #( ( %cid               = 'INIT_GL_WF'
-*                                                        ApprovalStep       = '0'
-*                                                        ApprovalStepDesc   = 'TRIGGERED'
-*                                                        WfInstanceId       = ls_response-id
-*                                                        CurrentStatus      = 'SUBMITTED'
-*                                                        CurrentOwner       = mv_submittedby
-*                                                        SubmissionDate = cl_abap_context_info=>get_system_date( ) ) ) ) )
-*                 REPORTED DATA(ls_reported)
-*                 FAILED DATA(ls_failed).
+            MODIFY ENTITIES OF zrefx_i_row_request
+                 ENTITY Row
+                   CREATE BY \_ROWWorkflowInfo
+                   FIELDS ( ApprovalStep ApprovalStepDesc WfInstanceId CurrentStatus CurrentOwner SubmissionDate )
+                   WITH VALUE #( ( RequestId = mv_requestid
+                                   %target = VALUE #( ( %cid               = 'INIT_GL_WF'
+                                                        ApprovalStep       = '0'
+                                                        ApprovalStepDesc   = 'TRIGGERED'
+                                                        WfInstanceId       = ls_response-id
+                                                        CurrentStatus      = 'SUBMITTED'
+                                                        CurrentOwner       = mv_submittedby
+                                                        SubmissionDate = cl_abap_context_info=>get_system_date( ) ) ) ) )
+                 REPORTED DATA(ls_reported)
+                 FAILED DATA(ls_failed).
 
-*            IF ls_failed IS INITIAL.
-*              " Background process handles COMMIT automatically
-*            ENDIF.
+            IF ls_failed IS INITIAL.
+              " Background process handles COMMIT automatically
+            ENDIF.
 
           ENDIF.
-
         ELSE.
           " Handle non-200 responses (e.g., write to SLG1)
         ENDIF.

@@ -79,6 +79,14 @@ with additional save
       //      Vendorregistrationno = vendorregistrationno;
       //      Contactemail         = contactemail;
       //      Preferredlanguage    = preferredlanguage;
+      // --- NEW SITECORE MAPPINGS ---
+      NationalId           = national_id;
+      CrNumber             = cr_number;
+      Poa                  = poa;
+      LocationGis          = location_gis;
+      TitleDeedDateH       = title_deed_date_h;
+      TitleDeedDateG       = title_deed_date_g;
+      // -----------------------------
       Vendorid             = vendorid;
       Vendorname           = vendorname;
       Vendoraltnum         = vendoraltnum;

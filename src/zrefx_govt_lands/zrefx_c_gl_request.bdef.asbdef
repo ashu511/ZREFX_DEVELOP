@@ -10,6 +10,7 @@ define behavior for ZREFX_C_GL_REQUEST //alias <alias_name>
   use association _RequestAttachments { create; }
   use association _WorkflowInstance { create; }
   use association _SiteVisit { create; }
+  use association _DigiSignRoot { create; }
 }
 
 define behavior for ZREFX_C_GL_REQUEST_ATTACHMENT //alias <alias_name>
@@ -19,6 +20,7 @@ define behavior for ZREFX_C_GL_REQUEST_ATTACHMENT //alias <alias_name>
   use action download;
   use association _GLRequest;
 }
+
 
 define behavior for ZREFX_C_GL_WORKFLOW_INSTANCE //alias <alias_name>
 {
@@ -54,4 +56,32 @@ define behavior for ZREFX_C_GL_SITEVISITNOM //alias SiteVisitNom
 
   use association _GLRequest;
   use association _SiteVisit;
+}
+
+define behavior for ZREFX_C_GL_DIGISIGN_ROOT alias DigiSignRoot
+{
+  use update;
+  use delete;
+
+  use association _GLRequest;
+  use association _Agencies { create; }
+  use association _Attachments { create; }
+}
+
+define behavior for ZREFX_C_GL_DIGISIGN_AGENCY alias DigiSignAgency
+{
+  use update;
+  use delete;
+
+  use association _GLRequest;
+  use association _DigiSignRoot;
+}
+
+define behavior for ZREFX_C_GL_DIGITAL_ATTACHMENT alias DigiSignAttachment
+{
+  use update;
+  use delete;
+
+  use association _GLRequest;
+  use association _DigiSignRoot;
 }

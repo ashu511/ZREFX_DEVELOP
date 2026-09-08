@@ -8,9 +8,9 @@ define root view entity ZREFX_I_ROW_REQUEST
   association [1] to ZREFX_DOV_CITY                  as _City       on $projection.City = _City.Value
   association [1] to ZREFX_DOV_STATUS                as _StatusText on $projection.Statuscode = _StatusText.Value
   composition of many ZREFX_I_ROW_REQUEST_ATTACHMENT as _RequestAttachments
-//  composition of many ZREFX_I_ROW_WORKFLOW_INSTANCE  as _WorkflowInstance
   composition [0..*] of ZREFX_I_WF_ROW               as _ROWWorkflowInfo
   composition [0..*] of ZREFX_I_ROW_SITEVISIT        as _SiteVisit
+  composition of many ZREFX_I_ROW_DIGISIGN_ROOT      as _DigiSignRoot
 {
 
   key request_id                 as RequestId,
@@ -27,13 +27,13 @@ define root view entity ZREFX_I_ROW_REQUEST
       businessjustification      as Businessjustification,
       @ObjectModel.text.association: '_StatusText'
       statuscode                 as Statuscode,
-      //     _StatusText.Description    as Status,
-      //      _Status._Text.Description  as Status,
-      //    status                     as Status,
       currentstep                as Currentstep,
       currentstepchangedat       as Currentstepchangedat,
-      approvalstatuscode         as Approvalstatuscode,
-      approvalstatus             as Approvalstatus,
+      digitalsignstatuscode      as DigitalSignstatusCode,
+      digitalsignstatustext      as DigitalSignstatusText,
+      se_land                    as SE_Land,
+      gov_land                   as GOV_Land,
+      private_land               as Private_Land,
       currentprocessorrole       as Currentprocessorrole,
       currentprocessoruser       as Currentprocessoruser,
       priority                   as Priority,
@@ -54,7 +54,6 @@ define root view entity ZREFX_I_ROW_REQUEST
       projectbudgetyear          as Projectbudgetyear,
       projectapprovalyear        as Projectapprovalyear,
       projectcostsar             as Projectcostsar,
-
       projectstartdate           as Projectstartdate,
       projectenddate             as Projectenddate,
       hijristartdate             as Hijristartdate,
@@ -80,22 +79,20 @@ define root view entity ZREFX_I_ROW_REQUEST
       userid                     as Userid,
       username                   as Username,
       sitearea                   as Sitearea,
+      initiator_org              as InitiatorOrg,
+      initiator_org_txt_ea       as InitiatorOrgTxtEA,
+      initiator_org_txt_ar       as InitiatoOrgTxtAR,
+      initiatorfullname_ar       as InitiatorFullNameAR,
       @ObjectModel.text.association: '_City'
       city                       as City,
-
       othercity                  as Othercity,
       region                     as Region,
-
       title                      as Title,
       currentstepdescription     as Currentstepdescription,
       currentprocessorname       as Currentprocessorname,
       currentprocessordepartment as Currentprocessordepartment,
       milestone                  as Milestone,
-
-      //      milestonedesc              as Milestonedesc,
       workflowinstanceid         as Workflowinstanceid,
-      //milestonesequence          as Milestonesequence,
-
       confirminformation         as ConfirmInformation,
       consentdate                as ConsentDate,
       req_org                    as RequestorOrg,
@@ -108,10 +105,17 @@ define root view entity ZREFX_I_ROW_REQUEST
       re_reviewer_email          as RERevEmail,
       req_focal_point            as REQFocalPoint,
       req_focal_point_email      as REQFocalPointEmail,
+      re_reviewer_name           as REReviewerName,
+      req_focal_point_name       as REQFocalPointName,
+      req_focal_point_contact    as REQFocalPointContact,
+      req_focal_accepted         as REQFocalAccepted,
+
       _RequestAttachments,
-    //  _WorkflowInstance,
-      _City,
       _ROWWorkflowInfo,
-      _StatusText,
-      _SiteVisit
+      _SiteVisit,
+      _DigiSignRoot,
+      _City,
+      _StatusText
+
+
 }
