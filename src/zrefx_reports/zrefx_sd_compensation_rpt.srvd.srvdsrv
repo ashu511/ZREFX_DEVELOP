@@ -1,0 +1,5 @@
+@EndUserText.label: 'Compensation SD'
+define service ZREFX_SD_COMPENSATION_RPT {
+  expose ZREFX_C_COMPENSATION_RPT as CompensationReport;
+  expose ZREFX_WF_COMPNS_JOIN     as WorkflowReport;
+}

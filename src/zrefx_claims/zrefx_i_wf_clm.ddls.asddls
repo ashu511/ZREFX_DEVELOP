@@ -9,6 +9,7 @@ define view entity ZREFX_I_WF_CLM
   key claim_id             as ClaimId,
   key log_uuid             as LogUuid,
       wf_instance_id       as WfInstanceId,
+      stepcount            as StepCount,
       approvalstep         as ApprovalStep,
       approvalstepdesc     as ApprovalStepDesc,
       approver_email       as ApproverEmail,

@@ -9,9 +9,11 @@ define root view entity ZREFX_C_CLM_RPT
       @ObjectModel.text.element: ['StatusDescription']
       @UI.textArrangement: #TEXT_ONLY
       Status,
-
       Createddate,
       Vendorid,
+      NationalID,
+      CRNumber,
+      Poa,
       Contactpersonname,
       Vendorregistrationno,
       Contactemail,

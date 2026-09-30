@@ -4,6 +4,8 @@ CLASS lhc_workflowinfo DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS updateParentStatus FOR DETERMINE ON MODIFY
       IMPORTING keys FOR WorkflowInfo~updateParentStatus.
+    METHODS calculateStepNumber FOR DETERMINE ON MODIFY
+      keys FOR WorkflowInfo~calculateStepNumber.
 
 ENDCLASS.
 
@@ -52,6 +54,61 @@ CLASS lhc_workflowinfo IMPLEMENTATION.
         UPDATE FIELDS ( Status ) WITH lt_parent_update.
     ENDIF.
 
+  ENDMETHOD.
+
+  METHOD calculateStepNumber.
+   " 1. Read keys of target workflow entities
+    READ ENTITIES OF zrefx_i_complaints IN LOCAL MODE
+      ENTITY WorkflowInfo
+        FIELDS ( ComplaintId StepCount )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_wf_items).
+
+    " Filter out records that already have a StepNumber assigned
+    DELETE lt_wf_items WHERE StepCount IS NOT INITIAL.
+    IF lt_wf_items IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " Extract distinct parent CompensationIds
+    DATA(lt_parents) = lt_wf_items.
+    SORT lt_parents BY ComplaintId.
+    DELETE ADJACENT DUPLICATES FROM lt_parents COMPARING ComplaintId.
+
+    IF lt_parents IS NOT INITIAL.
+
+      SELECT db~complaint_id  , MAX( CAST( db~stepcount AS INT4 ) ) AS max_step " MAX( db~stepcount ) AS max_step
+        FROM zrefx_wf_com AS db
+        INNER JOIN @lt_parents AS parents
+          ON db~complaint_id = parents~ComplaintId
+        GROUP BY db~complaint_id
+        INTO TABLE @DATA(lt_max_steps).
+
+      " 3. Calculate and modify new step numbers
+      DATA lt_update TYPE TABLE FOR UPDATE zrefx_i_complaints\\WorkflowInfo.
+
+      LOOP AT lt_parents INTO DATA(ls_parent).
+        " Find existing max step for this parent
+        READ TABLE lt_max_steps WITH KEY complaint_id = ls_parent-ComplaintId INTO DATA(ls_max).
+        DATA(lv_current_step) = COND i( WHEN sy-subrc = 0 THEN ls_max-max_step ELSE 0 ).
+
+        " Loop over new/unassigned entries for this parent and assign incremental numbers
+        LOOP AT lt_wf_items ASSIGNING FIELD-SYMBOL(<fs_wf>) WHERE ComplaintId = ls_parent-ComplaintId.
+          lv_current_step += 1.
+
+          APPEND VALUE #( %tky       = <fs_wf>-%tky
+                        StepCount    = lv_current_step ) TO lt_update.
+        ENDLOOP.
+      ENDLOOP.
+
+      " 4. Update memory with new step numbers
+      IF lt_update IS NOT INITIAL.
+        MODIFY ENTITIES OF zrefx_i_complaints IN LOCAL MODE
+          ENTITY WorkflowInfo
+            UPDATE FIELDS ( StepCount )
+            WITH lt_update.
+      ENDIF.
+    ENDIF.
   ENDMETHOD.
 
 ENDCLASS.

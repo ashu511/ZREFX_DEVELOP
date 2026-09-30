@@ -1,0 +1,71 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Land Audit ID',
+    typeNamePlural: 'LandAuditId',
+    title: {
+             type:#STANDARD,
+            label: 'Land Audit ID',
+            value: 'LandAuditId'
+           }
+  }
+}
+annotate view ZREFX_C_LAND_ATT with
+{
+  @EndUserText.label: 'Land Audit ID'
+  @UI.lineItem: [{ position: 10 }]
+  LandAuditId;
+
+  @EndUserText.label: 'Attachment ID'
+  @UI.lineItem: [{ position: 20 }]
+  AttachmentId;
+
+  @EndUserText.label: 'DMS ID'
+  @UI.lineItem: [{ position: 30 }]
+  Dmsid;
+
+  @EndUserText.label: 'Document Type'
+  @UI.lineItem: [{ position: 40 }]
+  Documenttype;
+
+  @EndUserText.label: 'Document Name'
+  @UI.lineItem: [{ position: 50 }]
+  Documentname;
+
+  @EndUserText.label: 'Category'
+  @UI.lineItem: [{ position: 60 }]
+  Category;
+
+  @EndUserText.label: 'File Name'
+  @UI.lineItem: [{ position: 70 }]
+  Filename;
+
+  @EndUserText.label: 'Media Type'
+  @UI.lineItem: [{ position: 80 }]
+  Mediatype;
+
+  @EndUserText.label: 'MIME Type'
+  @UI.lineItem: [{ position: 90 }]
+  Mimetype;
+
+  @EndUserText.label: 'Content'
+  Content;
+
+  @EndUserText.label: 'Notes'
+  @UI.lineItem: [{ position: 100 }]
+  Notes;
+
+  @EndUserText.label: 'Created By'
+  @UI.lineItem: [{ position: 110 }]
+  CreatedBy;
+
+  @EndUserText.label: 'Created At'
+  @UI.lineItem: [{ position: 120 }]
+  CreatedAt;
+
+  @EndUserText.label: 'Last Changed At'
+  LastChangedAt;
+
+  @EndUserText.label: 'Local Last Changed At'
+  LocalLastChangedAt;
+}

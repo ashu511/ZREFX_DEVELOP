@@ -4,6 +4,6 @@
 define view entity ZREFX_COMP_ID_VH as select from zrefx_complaint as _Complants
 
 {
-    
+    @EndUserText.label:'Complaint Id'
     key complaint_id as ComplaintId   
 }

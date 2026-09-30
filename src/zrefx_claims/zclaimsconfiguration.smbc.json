@@ -13,7 +13,7 @@
     "name": "Claims App Configuration",
     "transportObject": "ZCLAIMSCONFIGURATIONT",
     "configurationGroup": "",
-    "skipRootEntity": "skip"
+    "skipRootEntity": true
   },
   "appConfiguration": {
     "listReport": {},

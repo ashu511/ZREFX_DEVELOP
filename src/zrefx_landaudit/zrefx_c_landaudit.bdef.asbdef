@@ -1,0 +1,19 @@
+projection;
+strict ( 2 );
+
+define behavior for ZREFX_C_LANDAUDIT alias LandAudit
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _Attachments { create; }
+}
+
+define behavior for ZREFX_C_LAND_ATT alias LandAttachment
+{
+  use update;
+  use delete;
+
+  use association _LandAudit;
+}

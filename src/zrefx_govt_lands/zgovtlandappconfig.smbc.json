@@ -13,7 +13,7 @@
     "name": "GovtLand App Configuration",
     "transportObject": "ZGOVTLANDAPPCONFIGT",
     "configurationGroup": "",
-    "skipRootEntity": "skipWithoutCalculation"
+    "skipRootEntity": true
   },
   "appConfiguration": {
     "listReport": {},

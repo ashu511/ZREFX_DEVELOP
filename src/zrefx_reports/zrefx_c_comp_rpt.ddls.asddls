@@ -4,18 +4,26 @@
 define root view entity ZREFX_C_COMP_RPT
   as select from ZREFX_I_COMP_RPT
 {
+
   key ComplaintId,
-
-      @ObjectModel.text.element: ['StatusDescription']
-      Status,
-
       Createddate,
+      StatusCode,
       Vendorid,
+      Vendorname,
       Vendorcompanyname,
       Contactpersonname,
       Contactmobile,
+      Vendorregistrationno,
       Contactemail,
+      NationalId,
+      CrNumber,
+      Poa,
+      LocationGis,
+      TitleDeedDateH,
+      TitleDeedDateG,
       Legalflag,
+      Vendoraddress,
+      Vendoraltnum,
       Complaintcategory,
       Sourcechannel,
       Complainttype,
@@ -25,12 +33,26 @@ define root view entity ZREFX_C_COMP_RPT
       Landid,
       Titledeedno,
       Projectid,
+      Projectname,
       Claimreferenceno,
       Region,
+      CityCode,
+      City,
+      Status,
+      Othercity,
+      Maindivision,
+      Maindivdescription,
+      Subject,
+      Incidentdate,
+      Requestedoutcome,
       Detaileddescription,
       Financialimpact,
+      Confirminformation,
+      Requestoremail,
+      Consentdate,
+      Createdby,
+      Lastchangedat,
+      Locallastchangedat
 
-      @UI.hidden: true
-      _Status.Description as StatusDescription
 
 }

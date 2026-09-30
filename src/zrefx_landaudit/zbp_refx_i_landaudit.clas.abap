@@ -1,0 +1,5 @@
+CLASS zbp_refx_i_landaudit DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zrefx_i_landaudit.
+ENDCLASS.
+
+CLASS zbp_refx_i_landaudit IMPLEMENTATION.
+ENDCLASS.

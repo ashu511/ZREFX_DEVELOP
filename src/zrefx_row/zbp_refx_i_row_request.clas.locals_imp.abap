@@ -86,6 +86,8 @@ CLASS lhc_ZREFX_I_WF_ROW DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS updateParentStatus FOR DETERMINE ON MODIFY
        keys FOR ROWWorkflowInfo~updateParentStatus.
+    METHODS calculateStepNumber FOR DETERMINE ON MODIFY
+       keys FOR ROWWorkflowInfo~calculateStepNumber.
 *    METHODS updateStepCount FOR DETERMINE ON MODIFY
 *       keys FOR ROWWorkflowInfo~updateStepCount.
 
@@ -145,19 +147,62 @@ CLASS lhc_ZREFX_I_WF_ROW IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
-*METHOD updateStepCount.
-**    " 1. Update workflow stepcount for each entry
-*    READ ENTITIES OF zrefx_i_row_request IN LOCAL MODE
-*      ENTITY ROWWorkflowInfo
-*      FIELDS ( StepCount ) WITH CORRESPONDING #( keys )
-*      RESULT DATA(lt_wf_logs).
-*    DATA(lv_row_count) = lines( lt_wf_logs ).
-*    lv_row_count =  lv_row_count + 1.
-*
-*  LOOP AT lt_wf_logs ASSIGNING FIELD-SYMBOL(<fs_stepcount>).
-*  <fs_stepcount>-StepCount =  lv_row_count.
-*  ENDLOOP.
-* ENDMETHOD.
+
+
+  METHOD calculateStepNumber.
+    " 1. Read keys of target workflow entities
+    READ ENTITIES OF zrefx_i_row_request IN LOCAL MODE
+      ENTITY ROWWorkflowInfo
+        FIELDS ( RequestId StepCount )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_wf_items).
+
+    " Filter out records that already have a StepNumber assigned
+    DELETE lt_wf_items WHERE StepCount IS NOT INITIAL.
+    IF lt_wf_items IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " Extract distinct parent CompensationIds
+    DATA(lt_parents) = lt_wf_items.
+    SORT lt_parents BY RequestId.
+    DELETE ADJACENT DUPLICATES FROM lt_parents COMPARING RequestId.
+
+    IF lt_parents IS NOT INITIAL.
+
+      SELECT db~request_id  , MAX( CAST( db~stepcount AS INT4 ) ) AS max_step " MAX( db~stepcount ) AS max_step
+        FROM zrefx_wf_row AS db
+        INNER JOIN @lt_parents AS parents
+          ON db~request_id = parents~RequestId
+        GROUP BY db~request_id
+        INTO TABLE @DATA(lt_max_steps).
+
+      " 3. Calculate and modify new step numbers
+      DATA lt_update TYPE TABLE FOR UPDATE zrefx_i_row_request\\ROWWorkflowInfo.
+
+      LOOP AT lt_parents INTO DATA(ls_parent).
+        " Find existing max step for this parent
+        READ TABLE lt_max_steps WITH KEY request_id = ls_parent-RequestId INTO DATA(ls_max).
+        DATA(lv_current_step) = COND i( WHEN sy-subrc = 0 THEN ls_max-max_step ELSE 0 ).
+
+        " Loop over new/unassigned entries for this parent and assign incremental numbers
+        LOOP AT lt_wf_items ASSIGNING FIELD-SYMBOL(<fs_wf>) WHERE RequestId = ls_parent-RequestId.
+          lv_current_step += 1.
+
+          APPEND VALUE #( %tky       = <fs_wf>-%tky
+                        StepCount    = lv_current_step ) TO lt_update.
+        ENDLOOP.
+      ENDLOOP.
+
+      " 4. Update memory with new step numbers
+      IF lt_update IS NOT INITIAL.
+        MODIFY ENTITIES OF zrefx_i_row_request IN LOCAL MODE
+          ENTITY ROWWorkflowInfo
+            UPDATE FIELDS ( StepCount )
+            WITH lt_update.
+      ENDIF.
+    ENDIF.
+  ENDMETHOD.
 
 ENDCLASS.
 CLASS lhc_sitevisitattachment DEFINITION INHERITING FROM cl_abap_behavior_handler.
@@ -386,7 +431,7 @@ CLASS lsc_zrefx_i_row_request IMPLEMENTATION.
 
         TRY.
             <ls_wf>-LogUuid = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
 
         <ls_wf>-RequestId = <ls_wf>-%tmp-RequestId.
@@ -452,7 +497,7 @@ CLASS lsc_zrefx_i_row_request IMPLEMENTATION.
       IF <lfs_ds_root>-DigisignId IS INITIAL.
         TRY.
             <lfs_ds_root>-DigisignId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_ds_root>-RequestId = <lfs_ds_root>-%tmp-RequestId.
       ENDIF.
@@ -465,7 +510,7 @@ CLASS lsc_zrefx_i_row_request IMPLEMENTATION.
       IF <lfs_ds_agen>-AgencyId IS INITIAL.
         TRY.
             <lfs_ds_agen>-AgencyId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_ds_agen>-DigisignId = <lfs_ds_agen>-%tmp-DigisignId.
         <lfs_ds_agen>-RequestId  = <lfs_ds_agen>-%tmp-RequestId.
@@ -479,7 +524,7 @@ CLASS lsc_zrefx_i_row_request IMPLEMENTATION.
       IF <lfs_ds_att>-DigitalAttachmentId IS INITIAL.
         TRY.
             <lfs_ds_att>-DigitalAttachmentId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_ds_att>-DigisignId = <lfs_ds_att>-%tmp-DigisignId.
         <lfs_ds_att>-RequestId  = <lfs_ds_att>-%tmp-RequestId.
@@ -492,7 +537,7 @@ CLASS lsc_zrefx_i_row_request IMPLEMENTATION.
       IF <lfs_lc>-LandClassificationId IS INITIAL.
         TRY.
             <lfs_lc>-LandClassificationId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_lc>-DigisignId = <lfs_lc>-%tmp-DigisignId.
         <lfs_lc>-RequestId  = <lfs_lc>-%tmp-RequestId.
@@ -505,7 +550,7 @@ CLASS lsc_zrefx_i_row_request IMPLEMENTATION.
       IF <lfs_lc_att>-LcAttachmentId IS INITIAL.
         TRY.
             <lfs_lc_att>-LcAttachmentId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_lc_att>-DigisignId = <lfs_lc_att>-%tmp-DigisignId.
         <lfs_lc_att>-RequestId  = <lfs_lc_att>-%tmp-RequestId.

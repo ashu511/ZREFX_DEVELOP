@@ -3,12 +3,12 @@
 {
 "FROM":
 [
+"ZREFX_DOV_CITY",
+"ZREFX_DOV_STATUS",
 "ZREFX_COMPLAINT"
 ],
 "ASSOCIATED":
-[
-"ZREFX_DOV_STATUS"
-],
+[],
 "BASE":
 [],
 "ANNO_REF":

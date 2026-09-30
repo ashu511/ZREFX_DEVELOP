@@ -186,12 +186,13 @@ with additional save
 
   // Every time SBPA does a POST to this entity, this logic will run.
   determination updateParentStatus on modify { create; }
-
+ determination calculateStepNumber on modify{create; }
   mapping for zrefx_wf_com
     {
       ComplaintId         = complaint_id;
       LogUuid             = log_uuid;
       WfInstanceId        = wf_instance_id;
+      StepCount           = stepcount;
       ApprovalStep        = approvalstep;
       ApprovalStepDesc    = approvalstepdesc;
       ApproverEmail       = approver_email;

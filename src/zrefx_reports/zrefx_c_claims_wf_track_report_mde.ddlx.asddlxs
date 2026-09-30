@@ -1,153 +1,332 @@
-@Metadata.layer: #PARTNER
-@EndUserText.label: 'Claim Payment Report'
+@Metadata.layer: #CORE
 @UI: {
   headerInfo: {
-    typeName: 'Claim',
-    typeNamePlural: 'Claims',
-    title: {
-             type:#STANDARD,
-            label: 'Claim Id',
-            value: 'ClaimId'
-           }
+    typeName: 'Claim Workflow Track',
+    typeNamePlural: 'Claim Workflow Tracks',
+    title: { type: #STANDARD, value: 'ClaimId' },
+    description: { value: 'Claimsubject' }
   }
 }
-@UI.presentationVariant: [{
-    sortOrder: [{
-        by: 'ApprovalStep',
-        direction: #ASC
-    }]
-}]
-annotate entity ZREFX_C_CLAIMS_WF_TRACK_REPORT with
+@Search.searchable: true
+
+annotate view ZREFX_C_CLAIMS_WF_TRACK_REPORT with
 {
-  //  @UI.facet: [
-  //      // --- TABS (Collections) ---
-  //      { id: 'idInfo',
-  //        type: #COLLECTION,
-  //        label: 'Complaint Information',
-  //         position: 10 },
-  //
-  //            {
-  //                            id : 'ClaimId',
-  //                            purpose: #STANDARD,
-  //                            type: #IDENTIFICATION_REFERENCE,
-  //                            label: 'Claim Id',
-  //                            parentId:'idInfo',
-  //                            position: 10
-  //                   }
-  //         ]
+  /* --------------------------------------------------------------------
+     FACETS DEFINITION (Tabs & Groups)
+     -------------------------------------------------------------------- */
+  @UI.facet: [
+    // Header Facet for Quick Overview
+    {
+      id: 'HeaderStatus',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'ComplaintStatus',
+      position: 10
+    },
+    {
+      id: 'HeaderSla',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'SlaStatus',
+      position: 20
+    },
 
+    // Standard Facet Layout (Tabs)
+    {
+      id: 'TabClaimInfo',
+      label: 'Claim Details',
+      type: #COLLECTION,
+      position: 10
+    },
+    {
+      id: 'TabWorkflowInfo',
+      label: 'Workflow Details',
+      type: #COLLECTION,
+      position: 20
+    },
 
-  @EndUserText.label: 'ClaimId'
-  @UI: { lineItem: [ { position: 10, label: 'ClaimId'  } ],
-  identification: [{ position: 10, label: 'Claim Id' }],
-  selectionField: [ { position: 10 } ]
-       }
-  //  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CLMP_ID_VH', element: 'ClaimId' } }]
-  ClaimId;
-  //   @UI: { lineItem: [ { position: 20, label: 'ClaimId'  } ],
-  //  identification: [{ position: 20, label: 'Claim Id' }],
-  //  selectionField: [ { position: 20 } ]
-  //       }
-  //  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CLMP_ID_VH', element: 'ClaimId' } }]
-  //   WfInstanceId;
-  @UI: { lineItem: [ { position: 30, label: 'Region'  } ],
-  identification: [{ position: 30, label: 'Region' }]
-      }
+    // Field Groups within Claim Details Tab
+    {
+      id: 'GeneralData',
+      parentId: 'TabClaimInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'General Information',
+      targetQualifier: 'GrpGeneralData',
+      position: 10
+    },
+    {
+      id: 'VendorData',
+      parentId: 'TabClaimInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Vendor Information',
+      targetQualifier: 'GrpVendorData',
+      position: 20
+    },
+    {
+      id: 'LocationData',
+      parentId: 'TabClaimInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Location & Contract Details',
+      targetQualifier: 'GrpLocationData',
+      position: 30
+    },
 
-  Region;
-  @UI: { lineItem: [ { position: 35, label: 'Approval Step'  } ],
-  identification: [{ position: 35, label: 'Approval Step' }]
+    // Field Groups within Workflow Details Tab
+    {
+      id: 'WfGeneralData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Workflow Instance & Step',
+      targetQualifier: 'GrpWfGeneral',
+      position: 10
+    },
+    {
+      id: 'WfApprovalData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Approval & Owner Info',
+      targetQualifier: 'GrpWfApproval',
+      position: 20
+    },
+    {
+      id: 'WfSlaData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'SLA & Timeline Details',
+      targetQualifier: 'GrpWfSla',
+      position: 30
     }
+  ]
 
-  ApprovalStep;
-  @UI: { lineItem: [ { position: 40, label: 'Current Status'  } ],
-  identification: [{ position: 40, label: 'Current Status' }]
-      }
+  /* --------------------------------------------------------------------
+     FIELD LEVEL ANNOTATIONS
+     -------------------------------------------------------------------- */
 
+  // --- Claim Core Fields ---
+
+  @EndUserText.label: 'Claim ID'
+  @UI.lineItem: [{ position: 10, importance: #HIGH }]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 10 }]
+  @Search.defaultSearchElement: true
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CLMP_ID_VH', element: 'ClaimId' } }]
+  ClaimId;
+
+  @EndUserText.label: 'Created Date'
+  @UI.lineItem: [{ position: 20, importance: #HIGH }]
+  @UI.selectionField: [{ position: 20 }]
+//  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 20 }]
+  Createddate;
+
+  @EndUserText.label: 'Status'
+  @UI.lineItem: [{ position: 35, importance: #HIGH }]
+  @UI.selectionField: [{ position: 30 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 35 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  Status;
+
+  @EndUserText.label: 'Claim Type'
+  @UI.lineItem: [{ position: 50, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 50 }]
+  Claimtype;
+
+  @EndUserText.label: 'Claim Category'
+  @UI.lineItem: [{ position: 55, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 55 }]
+  Claimcategory;
+
+  @EndUserText.label: 'Claim Amount'
+  @UI.lineItem: [{ position: 60, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 60 }]
+  Claimamount;
+
+  @EndUserText.label: 'Subject'
+  @UI.lineItem: [{ position: 70, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 70 }]
+  Claimsubject;
+
+  @EndUserText.label: 'Detailed Description'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 80 }]
+  Detaileddescription;
+
+  @EndUserText.label: 'Incident Date'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 90 }]
+  Incidentdate;
+
+  @EndUserText.label: 'Requested Payment Date'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 100 }]
+  Requestedpaymentdate;
+
+  @EndUserText.label: 'Requestor Email'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 110 }]
+  Requestoremail;
+
+  @EndUserText.label: 'Source Channel'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 120 }]
+  Sourcechannel;
+
+  @EndUserText.label: 'Urgency'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 130 }]
+  Urgency;
+
+  // --- Vendor Information ---
+
+  @EndUserText.label: 'Vendor ID'
+  @UI.lineItem: [{ position: 80, importance: #LOW }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 10 }]
+  Vendorid;
+
+  @EndUserText.label: 'Vendor Name'
+  @UI.lineItem: [{ position: 90, importance: #LOW }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 20 }]
+  Vendorname;
+
+  @EndUserText.label: 'Company Name'
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 30 }]
+  Vendorcompanyname;
+
+  @EndUserText.label: 'Contact Person'
+  @UI.lineItem: [{ position: 92, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 40 }]
+  Contactpersonname;
+
+  @EndUserText.quickInfo: 'Enter Contact person Mobile Number'
+  @EndUserText.label: 'Contact Mobile'
+  @UI.lineItem: [{ position: 93, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 50 }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+  Contactmobile;
+
+  @EndUserText.label: 'Contact Email'
+  @UI.lineItem: [{ position: 94, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 60 }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+  Contactemail;
+
+  @EndUserText.label: 'Vendor Registration No.'
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 70 }]
+  Vendorregistrationno;
+
+  @EndUserText.label: 'CR Number'
+  @UI.lineItem: [{ position: 95, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 80 }]
+  CrNumber;
+
+  @EndUserText.label: 'National ID'
+  @UI.lineItem: [{ position: 96, importance: #MEDIUM }]
+  @UI.selectionField: [{ position: 40 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 90 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CLM_NID_VH', element: 'national_id' } }]
+  NationalId;
+
+  @EndUserText.label: 'Vendor Address'
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 100 }]
+  Vendoraddress;
+
+  // --- Location, Land & Contract Details ---
+
+  @EndUserText.label: 'Region'
+  @UI.lineItem: [{ position: 97, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 10 }]
+  Region;
+
+  @EndUserText.label: 'City'
+  @UI.selectionField: [{ position: 50 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 20 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
+  City;
+
+  @EndUserText.label: 'Main Division'
+  @UI.lineItem: [{ position: 98, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 30 }]
+  Maindivision;
+
+  @EndUserText.label: 'Project ID'
+  @UI.lineItem: [{ position: 71, importance: #MEDIUM }]
+
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 40 }]
+
+  Projectid;
+
+  @EndUserText.label: 'Project Name'
+  @UI.lineItem: [{ position: 72, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 50 }]
+  Projectname;
+
+  @EndUserText.label: 'Contract Number'
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 60 }]
+  Contractnumber;
+
+  @EndUserText.label: 'Lease Number'
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 70 }]
+  Leasenumber;
+
+  @EndUserText.label: 'Land ID'
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 80 }]
+  Landid;
+
+  @EndUserText.label: 'Title Deed No.'
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 90 }]
+  Titledeedno;
+
+  // --- Workflow Details ---
+
+  @EndUserText.label: 'Workflow Instance ID'
+  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 10 }]
+  WfInstanceId;
+
+  @EndUserText.label: 'Step Count'
+  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 20 }]
+  Stepcount;
+
+  @EndUserText.label: 'Approval Step'
+  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 30 }]
+  Approvalstep;
+
+  @EndUserText.label: 'Approval Step Description'
+  @UI.lineItem: [{ position: 130, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 40 }]
+  Approvalstepdesc;
+
+  @EndUserText.label: 'Current Status'
+  @UI.lineItem: [{ position: 120, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 10 }]
   CurrentStatus;
-  @UI: { lineItem: [ { position: 50, label: ' Current Owner'  } ],
-  identification: [{ position: 50, label: ' Current Owner' }]
-      }
 
-  CurrentOwner;
-  @UI: { lineItem: [ { position: 10, label: 'Submission From Date'  } ],
-  identification: [{ position: 10, label: 'Submission From Date' }]
-      }
+  @EndUserText.label: 'Current Owner Designation'
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 20 }]
+  CurrentOwnerDesig;
 
-  SubmissionFromDate;
-  @UI: { lineItem: [ { position: 60, label: 'Submission To Date'  } ],
-  identification: [{ position: 60, label: 'Submission To Date' }]
-      }
+  @EndUserText.label: 'Approver Email'
+  @UI.lineItem: [{ position: 150, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 30 }]
+  ApproverEmail;
 
-  SubmissionToDate;
-  @UI: { lineItem: [ { position: 70, label: 'Sla Status'  } ],
-  identification: [{ position: 70, label: 'Sla Status' }]
-      }
+  @EndUserText.label: 'Comments'
+  @UI.lineItem: [{ position: 160, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 40 }]
+  Comments;
 
+  // --- SLA & Timeline ---
+
+  @EndUserText.label: 'SLA Status'
+  @UI.lineItem: [{ position: 170, importance: #HIGH }]
+  @UI.dataPoint: { qualifier: 'SlaStatus', title: 'SLA Status' }
+  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 10 }]
   SlaStatus;
-  @UI: { lineItem: [ { position: 80, label: 'Days Open'  } ],
-  identification: [{ position: 80, label: 'Days Open' }]
-      }
 
+  @EndUserText.label: 'Days Open'
+  @UI.lineItem: [{ position: 180, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 20 }]
   DaysOpen;
-  @UI: { lineItem: [ { position: 90, label: 'Settlement Status'  } ],
-  identification: [{ position: 90, label: 'Settlement Status' }]
-      }
 
-  SettlementStatus;
-  @UI: { lineItem: [ { position: 100, label: 'Posting From Date'  } ],
-  identification: [{ position: 100, label: 'Posting From Date' }]
-      }
+  @EndUserText.label: 'Submission From Date'
+  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 30 }]
+  SubmissionFromDate;
 
-  PostingFromDate;
-  @UI: { lineItem: [ { position: 110, label: 'Posting To Date'  } ],
-  identification: [{ position: 110, label: 'Posting To Date' }]
-      }
-
-  PostingToDate;
-  @UI: { lineItem: [ { position: 120, label: 'Payment Status'  } ],
-  identification: [{ position: 120, label: 'Payment Status' }]
-      }
-
-  PaymentStatus;
-  @UI: { lineItem: [ { position: 130, label: 'Approved Amount'  } ],
-  identification: [{ position: 130, label: 'Approved Amount' }]
-      }
-
-  ApprovedAmount;
-  @UI: { lineItem: [ { position: 140, label: 'Posted Amount'  } ],
-  identification: [{ position: 140, label: 'Posted Amount' }]
-      }
-
-  PostedAmount;
-  @UI: { lineItem: [ { position: 150, label: 'Currency Code'  } ],
-  identification: [{ position: 150, label: 'Currency Code' }]
-      }
-
-  CurrencyCode;
-  @UI: { lineItem: [ { position: 160, label: 'Account Doc No'  } ],
-  identification: [{ position: 160, label: 'Account Doc No' }]
-      }
-
-  AccountDocNo;
-  @UI: { lineItem: [ { position: 170, label: 'Payment Date'  } ],
-  identification: [{ position: 170, label: 'Payment Date' }]
-      }
-
-  PaymentDate;
-  @UI: { lineItem: [ { position: 180, label: 'Aging From Date'  } ],
-  identification: [{ position: 180, label: 'Aging From Date' }]
-      }
-
-  AgingFromDate;
-  @UI: { lineItem: [ { position: 190, label: 'Aging To Date'  } ],
-  identification: [{ position: 190, label: 'Aging To Date' }]
-      }
-
-  AgingToDate;
-  @UI: { lineItem: [ { position: 200, label: 'Escalation Flag'  } ],
-  identification: [{ position: 200, label: 'Escalation Flag' }]
-      }
-  EscalationFlag;
-
+  @EndUserText.label: 'Submission To Date'
+  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 40 }]
+  SubmissionToDate;
 }

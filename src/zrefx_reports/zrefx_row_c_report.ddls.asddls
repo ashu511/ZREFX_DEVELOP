@@ -10,6 +10,8 @@ define root view entity ZREFX_ROW_C_REPORT
   key RequestId,
       Requestdate,
       Statuscode,
+      StatusDescription,
+      CityCode,
       City,
       Othercity,
       Initiatorid,
@@ -63,25 +65,36 @@ define root view entity ZREFX_ROW_C_REPORT
       Gislocationlink,
       Gisdrawing,
       Sitearea,
-//StepCount,
-//ApprovalStep,
-//ApprovalDescription,
-//ApprovalEmail,
-//CurrentStepNo,
-//CurrentOwner,
-//CurrentOwnerDesig,
-//OrganizationId,
-//Comments,
-//SubmissionDate,
-//      //      zrefx_wf_row.submission_to_date   as SubmissionToDate,
-//DecisionOutCome,
-  
+      CurrentStatus,
+      Approvalstepdesc,
+      ApproverEmail,
+      Comments,
+      Currentownerdesig,
+      CurrentOwner
+
+      //      _ROWWorkflowInfo.Approvalstep,
+      //      _ROWWorkflowInfo.Approvalstepdesc,
+      //      _ROWWorkflowInfo.Comments,
+      //      _ROWWorkflowInfo.CurrentStatus
+      //StepCount,
+      //ApprovalStep,
+      //ApprovalDescription,
+      //ApprovalEmail,
+      //CurrentStepNo,
+      //CurrentOwner,
+      //CurrentOwnerDesig,
+      //OrganizationId,
+      //Comments,
+      //SubmissionDate,
+      //      //      zrefx_wf_row.submission_to_date   as SubmissionToDate,
+      //DecisionOutCome,
+
 
       /* Associations */
- //     _City,
-//      _DigitalAttachments,
-//      _RequestAttachments,
-      _ROWWorkflowInfo
-//      _SiteVisit,
-//      _StatusText
+      //     _City,
+      //      _DigitalAttachments,
+      //      _RequestAttachments,
+      //      _ROWWorkflowInfo
+      //      _SiteVisit,
+      //      _StatusText
 }

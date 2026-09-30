@@ -201,6 +201,7 @@ with additional save
   association _Claims;
   // Every time SBPA does a POST to this entity, this logic will run.
   determination updateParentStatus on modify { create; }
+    determination calculateStepNumber on modify{create; }
   mapping for zrefx_wf_clm
     {
       ClaimId            = claim_id;
@@ -210,6 +211,7 @@ with additional save
       Comments           = comments;
       OrganizationField  = organization_field;
       Region             = region;
+      StepCount          = stepcount;
       ApprovalStep       = approvalstep;
       ApprovalStepDesc   = approvalstepdesc;
       ApproverEmail      = approver_email;

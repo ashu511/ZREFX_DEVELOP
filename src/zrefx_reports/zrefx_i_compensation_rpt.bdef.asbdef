@@ -1,0 +1,15 @@
+managed implementation in class zbp_refx_i_compensation_rpt unique;
+strict ( 2 );
+
+define behavior for ZREFX_I_COMPENSATION_RPT //alias <alias_name>
+persistent table zrefx_compns
+lock master
+authorization master ( instance )
+//etag master <field_name>
+{
+  create ( authorization : global );
+  update;
+  delete;
+  field ( readonly ) CompensationId;
+
+}

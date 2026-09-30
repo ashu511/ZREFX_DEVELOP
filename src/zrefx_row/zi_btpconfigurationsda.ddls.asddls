@@ -2,14 +2,14 @@
 @AccessControl.authorizationCheck: #MANDATORY
 @Metadata.allowExtensions: true
 define view entity ZI_BtpConfigurationsDa
-  as select from ZREFX_ROW_CONFIG
+  as select from zrefx_row_config
   association to parent ZI_BtpConfigurationsDa_S as _BtpConfigurationAll on $projection.SingletonID = _BtpConfigurationAll.SingletonID
   association [0..*] to I_ConfignDeprecationCodeText as _ConfignDeprecationCodeText on $projection.ConfigDeprecationCode = _ConfignDeprecationCodeText.ConfigurationDeprecationCode
 {
-  key OBJECT_ID as ObjectId,
-  ENVIRONMENT as Environment,
-  CONFIG_VALUE as ConfigValue,
-  DESCRIPTION as Description,
+  key object_id as ObjectId,
+  key environment as Environment,
+  config_value as ConfigValue,
+  description as Description,
   @ObjectModel.text.association: '_ConfignDeprecationCodeText'
   @Consumption.valueHelpDefinition: [ {
     entity: {
@@ -18,15 +18,15 @@ define view entity ZI_BtpConfigurationsDa
     }, 
     useForValidation: true
   } ]
-  CONFIGDEPRECATIONCODE as ConfigDeprecationCode,
+  configdeprecationcode as ConfigDeprecationCode,
   @Semantics.systemDateTime.lastChangedAt: true
-  CHANGED_AT as ChangedAt,
+  changed_at as ChangedAt,
   @Semantics.systemDateTime.localInstanceLastChangedAt: true
   @Consumption.hidden: true
-  LOC_CHANGED_AT as LocChangedAt,
+  loc_changed_at as LocChangedAt,
   @Consumption.hidden: true
   1 as SingletonID,
   _BtpConfigurationAll,
-  case when CONFIGDEPRECATIONCODE = 'W' then 2 when CONFIGDEPRECATIONCODE = 'E' then 1 else 3 end as ConfigDeprecationCode_Critlty,
+  case when configdeprecationcode = 'W' then 2 when configdeprecationcode = 'E' then 1 else 3 end as ConfigDeprecationCode_Critlty,
   _ConfignDeprecationCodeText
 }

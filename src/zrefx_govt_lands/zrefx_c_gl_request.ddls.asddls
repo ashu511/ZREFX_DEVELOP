@@ -58,6 +58,15 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'Previous Request Number'
       Previousrequestno,
 
+      @EndUserText.label: 'Previous Requestor Department'
+      PreviousRequestorDept,
+
+      @EndUserText.label: 'Previous Requesor ID'
+      PreviousRequestorId,
+
+      @EndUserText.label: 'Previous Requestor Name'
+      PreviousRequestorName,
+
       @EndUserText.label: 'Project Name (English)'
       Projectname,
 
@@ -208,10 +217,10 @@ define root view entity ZREFX_C_GL_REQUEST
       @EndUserText.label: 'REQ Focal Point Accepted'
       REQFocalAccepted,
 
-      _RequestAttachments  : redirected to composition child ZREFX_C_GL_REQUEST_ATTACHMENT,
-      _WorkflowInstance    : redirected to composition child ZREFX_C_GL_WORKFLOW_INSTANCE,
-      _SiteVisit           : redirected to composition child ZREFX_C_GL_SITEVISIT,
-      _DigiSignRoot        : redirected to composition child ZREFX_C_GL_DIGISIGN_ROOT,
+      _RequestAttachments : redirected to composition child ZREFX_C_GL_REQUEST_ATTACHMENT,
+      _WorkflowInstance   : redirected to composition child ZREFX_C_GL_WORKFLOW_INSTANCE,
+      _SiteVisit          : redirected to composition child ZREFX_C_GL_SITEVISIT,
+      _DigiSignRoot       : redirected to composition child ZREFX_C_GL_DIGISIGN_ROOT,
       _City,
       _StatusText
 }

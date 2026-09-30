@@ -13,7 +13,7 @@
     "name": "Complaints App Configuration",
     "transportObject": "ZCOMPLAINTSAPPCONFIGT",
     "configurationGroup": "",
-    "skipRootEntity": "skipWithoutCalculation"
+    "skipRootEntity": true
   },
   "appConfiguration": {
     "listReport": {},

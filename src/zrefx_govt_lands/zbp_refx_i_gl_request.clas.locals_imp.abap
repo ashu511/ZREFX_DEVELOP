@@ -88,6 +88,8 @@ CLASS lhc_workflowinstance DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS updateParentStatus FOR DETERMINE ON MODIFY
        keys FOR WorkflowInstance~updateParentStatus.
+    METHODS setInitialDefaults FOR DETERMINE ON MODIFY
+       keys FOR WorkflowInstance~setInitialDefaults.
 
 ENDCLASS.
 
@@ -143,6 +145,89 @@ CLASS lhc_workflowinstance IMPLEMENTATION.
       MODIFY ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
         ENTITY GovtLand
         UPDATE FIELDS ( Statuscode ) WITH lt_parent_update.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD setInitialDefaults.
+
+    DATA(lv_sys_date) = cl_abap_context_info=>get_system_date( ).
+    DATA lt_wf_update TYPE TABLE FOR UPDATE zrefx_i_gl_request\\WorkflowInstance.
+
+    " 1. Read newly created workflow instances
+    READ ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+      ENTITY WorkflowInstance
+      FIELDS ( RequestId SubmissionDate StepCount ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_wf_instances).
+
+    IF lt_wf_instances IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " 2. Extract unique Parent Request IDs
+    DATA lt_parent_keys TYPE TABLE OF zrefx_gl-request_id.
+    LOOP AT lt_wf_instances INTO DATA(ls_wf).
+      APPEND ls_wf-RequestId TO lt_parent_keys.
+    ENDLOOP.
+    SORT lt_parent_keys.
+    DELETE ADJACENT DUPLICATES FROM lt_parent_keys.
+
+    " 3. Build a Range Table to safely allow GROUP BY in the SELECT statement
+    DATA lr_request_ids TYPE RANGE OF zrefx_gl-request_id.
+    lr_request_ids = VALUE #( FOR key IN lt_parent_keys ( sign = 'I' option = 'EQ' low = key ) ).
+
+    " 4. Get the current Maximum StepCount from the Database
+    " FIX: Use the exact database type for stepcount to satisfy strict Open SQL checks
+    TYPES: BEGIN OF ty_max_step,
+             request_id TYPE zrefx_gl-request_id,
+             max_step   TYPE zrefx_gl_workin-stepcount,
+           END OF ty_max_step.
+    DATA lt_db_max TYPE TABLE OF ty_max_step.
+
+    IF lr_request_ids IS NOT INITIAL.
+      SELECT request_id, MAX( stepcount ) AS max_step
+        FROM zrefx_gl_workin
+        WHERE request_id IN @lr_request_ids
+        GROUP BY request_id
+        INTO TABLE @lt_db_max.
+    ENDIF.
+
+    " 5. Calculate new StepCount and assign defaults
+    LOOP AT lt_wf_instances INTO ls_wf.
+
+      DATA lv_new_step TYPE n LENGTH 2.
+
+      IF ls_wf-StepCount IS INITIAL.
+        " Find current max for this specific parent request
+        READ TABLE lt_db_max ASSIGNING FIELD-SYMBOL(<ls_max>) WITH KEY request_id = ls_wf-RequestId.
+        IF sy-subrc <> 0.
+          " If no previous workflow exists, start tracking at 00
+          APPEND VALUE #( request_id = ls_wf-RequestId max_step = '00' ) TO lt_db_max ASSIGNING <ls_max>.
+        ENDIF.
+
+        " Assign to numeric var, increment, and write back to preserve state for subsequent loops
+        lv_new_step = <ls_max>-max_step.
+        lv_new_step += 1.
+        <ls_max>-max_step = lv_new_step.
+      ELSE.
+        lv_new_step = ls_wf-StepCount.
+      ENDIF.
+
+      " Append to update table
+      APPEND VALUE #(
+          %tky           = ls_wf-%tky
+          StepCount      = CONV #( lv_new_step )
+          SubmissionDate = COND #( WHEN ls_wf-SubmissionDate IS INITIAL
+                                   THEN lv_sys_date
+                                   ELSE ls_wf-SubmissionDate )
+      ) TO lt_wf_update.
+    ENDLOOP.
+
+    " 6. Execute single update to the RAP Buffer
+    IF lt_wf_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zrefx_i_gl_request IN LOCAL MODE
+        ENTITY WorkflowInstance
+        UPDATE FIELDS ( StepCount SubmissionDate ) WITH lt_wf_update.
     ENDIF.
 
   ENDMETHOD.
@@ -452,7 +537,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
 
         TRY.
             <lfs_wf>-LogUuid = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
 
         <lfs_wf>-RequestId = <lfs_wf>-%tmp-RequestId.
@@ -518,7 +603,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
       IF <lfs_ds_root>-DigisignId IS INITIAL.
         TRY.
             <lfs_ds_root>-DigisignId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_ds_root>-RequestId = <lfs_ds_root>-%tmp-RequestId.
       ENDIF.
@@ -531,7 +616,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
       IF <lfs_ds_agen>-AgencyId IS INITIAL.
         TRY.
             <lfs_ds_agen>-AgencyId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_ds_agen>-DigisignId = <lfs_ds_agen>-%tmp-DigisignId.
         <lfs_ds_agen>-RequestId  = <lfs_ds_agen>-%tmp-RequestId.
@@ -545,7 +630,7 @@ CLASS lsc_ZREFX_I_GL_REQUEST IMPLEMENTATION.
       IF <lfs_ds_att>-DigitalAttachmentId IS INITIAL.
         TRY.
             <lfs_ds_att>-DigitalAttachmentId = cl_system_uuid=>create_uuid_x16_static( ).
-          CATCH cx_uuid_error.
+          CATCH cx_uuid_error ##NO_HANDLER.
         ENDTRY.
         <lfs_ds_att>-DigisignId = <lfs_ds_att>-%tmp-DigisignId.
         <lfs_ds_att>-RequestId  = <lfs_ds_att>-%tmp-RequestId.

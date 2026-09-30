@@ -8,6 +8,7 @@ define view entity ZREFX_I_GL_WORKFLOW_INSTANCE
   key request_id         as RequestId,
   key log_uuid           as LogUuid,
       wf_instance_id     as WfInstanceId,
+      stepcount          as StepCount,
       approvalstep       as ApprovalStep,
       approvalstepdesc   as ApprovalStepDesc,
       approver_email     as ApproverEmail,

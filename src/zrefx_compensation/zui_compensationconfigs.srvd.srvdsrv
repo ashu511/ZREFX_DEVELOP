@@ -1,0 +1,5 @@
+@ObjectModel.leadingEntity.name: 'ZI_CompensationConfigs_S'
+define service ZUI_COMPENSATIONCONFIGS {
+  expose ZI_COMPENSATIONCONFIGS_S as CompensationConfig;
+  expose ZI_COMPENSATIONCONFIGS as CompensationConfigs;
+}

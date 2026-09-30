@@ -1,0 +1,89 @@
+@Metadata.layer: #CORE
+
+@UI: {
+  headerInfo: {
+    typeName: 'Land Audit ID',
+    typeNamePlural: 'LandAuditId',
+    title: {
+             type:#STANDARD,
+            label: 'Land Audit ID',
+            value: 'LandAuditId'
+           }
+  }
+}
+annotate view ZREFX_C_LANDAUDIT with
+{
+  @UI.facet: [
+    {
+      id       : 'GeneralInfo',
+      purpose  : #STANDARD,
+      type     : #IDENTIFICATION_REFERENCE,
+      label    : 'Land Audit Details',
+      position : 10
+    },
+    {
+      id            : 'Attachments',
+      purpose       : #STANDARD,
+      type          : #LINEITEM_REFERENCE,
+      label         : 'Attachments',
+      targetElement : '_Attachments',
+      position      : 20
+    }
+  ]
+
+  @EndUserText.label: 'Land Audit ID'
+  @UI.lineItem: [{ position: 10 }]
+  @UI.identification: [{ position: 10 }]
+  LandAuditId;
+
+  @EndUserText.label: 'Property Number'
+  @UI.lineItem: [{ position: 20 }]
+  @UI.identification: [{ position: 20 }]
+  Rebdprno;
+
+  @EndUserText.label: 'Company Code'
+  @UI.lineItem: [{ position: 30 }]
+  @UI.identification: [{ position: 30 }]
+  Bukrs;
+
+  @EndUserText.label: 'Building Number'
+  @UI.lineItem: [{ position: 40 }]
+  @UI.identification: [{ position: 40 }]
+  Rebdbeno;
+
+  @EndUserText.label: 'Audit Date'
+  @UI.lineItem: [{ position: 50 }]
+  @UI.identification: [{ position: 50 }]
+  AuditDate;
+
+  @EndUserText.label: 'Requester'
+  @UI.lineItem: [{ position: 60 }]
+  @UI.identification: [{ position: 60 }]
+  Requester;
+
+  @EndUserText.label: 'Approver'
+  @UI.lineItem: [{ position: 70 }]
+  @UI.identification: [{ position: 70 }]
+  Approver;
+
+  @EndUserText.label: 'Status'
+  @UI.lineItem: [{ position: 80 }]
+  @UI.identification: [{ position: 80 }]
+  Status;
+
+  @EndUserText.label: 'Request Date'
+  @UI.lineItem: [{ position: 90 }]
+  @UI.identification: [{ position: 90 }]
+  RequestDate;
+
+  @EndUserText.label: 'Approved Date'
+  @UI.lineItem: [{ position: 100 }]
+  @UI.identification: [{ position: 100 }]
+  ApprovedDate;
+
+  @EndUserText.label: 'Last Changed At'
+  LastChangedAt;
+
+  @EndUserText.label: 'Local Last Changed At'
+  LocalLAstChangedAt;
+}

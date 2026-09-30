@@ -169,6 +169,7 @@ with additional save
   field ( readonly ) LogUuid, RequestId;
   association _RowWorkflow;
   determination updateParentStatus on modify { create; }
+  determination calculateStepNumber on modify{create; }
 //  determination updateStepCount on modify { update; }
   mapping for zrefx_wf_row
     {

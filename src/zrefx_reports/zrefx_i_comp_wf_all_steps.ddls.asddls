@@ -2,55 +2,40 @@
 @EndUserText.label: 'WF All steps'
 @Metadata.ignorePropagatedAnnotations: true
 define view entity ZREFX_I_COMP_WF_ALL_STEPS
-
-  as select from    zrefx_wf_com as Log
-  // Self-join to find any APPROVE or COMPLETED entries for the exact same step
-    left outer join zrefx_wf_com as ApprovedLog on  Log.complaint_id             = ApprovedLog.complaint_id
-//    and Log.log_uuid             = ApprovedLog.log_uuid
-                                                and Log.approvalstep             = ApprovedLog.approvalstep
-                                                and (
-                                                   ApprovedLog.current_status    = 'APPROVE'
-                                                   or ApprovedLog.current_status = 'COMPLETED'
-                                                   or ApprovedLog.current_status = 'REJECT'
-                                                 )
+  as select from zrefx_wf_com        as _WF
+    inner join   ZREFX_I_WF_COMP_MAX as _MaxStep on  _WF.complaint_id = _MaxStep.complaint_id
+                                                 and _WF.stepcount    = _MaxStep.StepCount
+  //  association to ZREFX_I_COMPENSATION as _Compensation on $projection.CompensationId = _Compensation.CompensationId
 {
-  key Log.complaint_id         as ComplaintId,
-  key Log.log_uuid             as LogUuid,
-      Log.approvalstep         as ApprovalStep,
-      Log.approvalstepdesc     as ApprovalStepDesc,
-      Log.current_status       as CurrentStatus,
-      Log.current_owner        as CurrentOwner,
-      Log.comments             as Comments,
-      Log.closure_date         as ClosureDate,
-      Log.days_open            as DaysOpen,
-      Log.sla_status           as SlaStatus,
-      Log.submission_from_date as SubmissionFromDate,
-      Log.submission_to_date   as SubmissionToDate,
-      Log.escalation_triggered as EscalationTriggered,
-      Log.authority_level      as AuthorityLevel,
-      Log.days_pending         as DaysPending,
-      Log.escalation_date      as EscalationDate,
-      Log.legal_involvement    as LegalInvolvement,
-      Log.decision_outcome     as DecisionOutcome,
-      Log.legal_review_req     as LegalReviewReq,
-      Log.legal_decision       as LegalDecision,
-      Log.final_decision       as FinalDecision,
-      Log.approver_email       as ApproverEmail
+
+  key _WF.complaint_id         as ComplaintId,
+  key _WF.log_uuid             as LogUuid,
+  key _MaxStep.complaint_id,
+      _WF.wf_instance_id       as WfInstanceId,
+      _WF.stepcount            as Stepcount,
+      _WF.approvalstep         as Approvalstep,
+      _WF.approvalstepdesc     as Approvalstepdesc,
+      _WF.approver_email       as ApproverEmail,
+      _WF.current_status       as CurrentStatus,
+      _WF.current_owner        as CurrentOwner,
+      _WF.current_owner_desig  as CurrentOwnerDesig,
+      _WF.organization_field   as OrganizationField,
+      _WF.comments             as Comments,
+      _WF.days_open            as DaysOpen,
+      _WF.sla_status           as SlaStatus,
+      _WF.submission_from_date as SubmissionFromDate,
+      _WF.submission_to_date   as SubmissionToDate,
+      _WF.escalation_triggered as EscalationTriggered,
+      _WF.authority_level      as AuthorityLevel,
+      _WF.days_pending         as DaysPending,
+      _WF.escalation_date      as EscalationDate,
+      _WF.legal_involvement    as LegalInvolvement,
+      _WF.decision_outcome     as DecisionOutcome,
+      _WF.legal_review_req     as LegalReviewReq,
+      _WF.legal_decision       as LegalDecision,
+      _WF.final_decision       as FinalDecision,
+      _WF.closure_date         as ClosureDate
 
 
-}
-where
-  // 1. Always include COMPLETED items
-        Log.current_status         = 'COMPLETED'
-  or    Log.current_status         = 'APPROVE'
-  or    Log.current_status         = 'REJECT'
 
-  // 2. Always include TRIGGERED / SUBMITTED items
-  or    Log.current_status         = 'SUBMITTED'
-  or    Log.approvalstepdesc       = 'TRIGGERED'
-
-  // 3. Include PENDING items ONLY if the LEFT JOIN failed to find an approval
-  or(
-        Log.current_status         = 'PENDING'
-    and ApprovedLog.current_status is null
-  )
+}where _WF.stepcount != 0

@@ -1,0 +1,70 @@
+managed implementation in class zbp_refx_i_landaudit unique;
+strict ( 2 );
+define behavior for ZREFX_I_LANDAUDIT alias LandAudit
+persistent table zrefx_land_audit
+lock master
+authorization master ( global )
+etag master LastChangedAt
+late numbering
+with additional save
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) LandAuditId;
+
+  association _Attachments { create; }
+
+  mapping for zrefx_land_audit
+  {
+    LandAuditId = land_audit_id;
+    Rebdprno    = rebdprno;
+    Bukrs       = bukrs;
+    Rebdbeno    = rebdbeno;
+    AuditDate   = audit_date;
+    Requester   = requester;
+    Approver    = approver;
+    Status      = status;
+    RequestDate = request_date;
+    ApprovedDate = approved_date;
+    LastChangedAt = lastchangedat;
+    LocalLAstChangedAt = locallastchangedat;
+  }
+}
+
+define behavior for ZREFX_I_LAND_ATT alias LandAttachment
+persistent table zrefx_land_att
+lock dependent by _LandAudit
+authorization dependent by _LandAudit
+etag master LastChangedAt
+late numbering
+with additional save
+{
+  update;
+  delete;
+
+  field ( readonly ) AttachmentId;
+  field ( readonly ) LandAuditId;
+
+  association _LandAudit;
+
+  mapping for zrefx_land_att
+  {
+    LandAuditId  = land_audit_id;
+    AttachmentId = attachment_id;
+    Dmsid        = dmsid;
+    Documenttype = documenttype;
+    Documentname = documentname;
+    Category     = category;
+    Filename     = filename;
+    Mediatype    = mediatype;
+    Mimetype     = mimetype;
+    Content      = content;
+    Notes        = notes;
+    CreatedBy    = created_by;
+    CreatedAt    = created_at;
+        LastChangedAt = lastchangedat;
+    LocalLAstChangedAt = locallastchangedat;
+  }
+}

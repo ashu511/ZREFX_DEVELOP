@@ -1,0 +1,5 @@
+CLASS zbp_refx_i_emd_req DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zrefx_i_emd_req.
+ENDCLASS.
+
+CLASS zbp_refx_i_emd_req IMPLEMENTATION.
+ENDCLASS.

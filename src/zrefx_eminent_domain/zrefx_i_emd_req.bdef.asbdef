@@ -1,0 +1,132 @@
+managed implementation in class zbp_refx_i_emd_req unique;
+strict ( 2 );
+
+define behavior for ZREFX_I_EMD_REQ alias EmdRequest
+persistent table zrefx_emd_req
+lock master
+authorization master ( global )
+late numbering
+with additional save
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly ) RequestId;
+
+  // Associations to children
+  association _Attachments { create; }
+  association _WorkflowInfo { create; }
+
+  mapping for zrefx_emd_req
+    {
+      RequestId             = request_id;
+      Statuscode            = statuscode;
+      EmdType               = emd_type;
+      NoSuitableLand        = no_suitable_land;
+      ProposalRejected      = proposal_rejected;
+      SeReqNo               = se_req_no;
+      SeReqStatus           = se_req_status;
+      SeRejReason           = se_rej_reason;
+      GovReqNo              = gov_req_no;
+      GovReqStatus          = gov_req_status;
+      GovRejReason          = gov_rej_reason;
+      RowReqNo              = row_req_no;
+      RowReqStatus          = row_req_status;
+      RowRejReason          = row_rej_reason;
+      Remarks               = remarks;
+      ReqOrgCode            = req_org_code;
+      ReqOrgDesc            = req_org_desc;
+      ProjectName           = project_name;
+      City                  = city;
+      OtherCity             = othercity;
+      ConfirmInformation    = confirminformation;
+      ConfirmEligibility    = confirmeligibility;
+      ConsentDate           = consentdate;
+      ReBusinessAreaDiv     = re_business_area_div;
+      InitiatorId           = initiatorid;
+      InitiatorOrganization = initiatororganization;
+      InitiatorOrgTxt       = initiator_org_txt;
+      InitiatorOrgTxtAr     = initiator_org_txt_ar;
+      InitiatorFullName     = initiatorfullname;
+      InitiatorFullNameAr   = initiatorfullname_ar;
+      EmployeeNumber        = employeenumber;
+      EmailAddress          = emailaddress;
+      ContactNumber         = contactnumber;
+      CreatedBy             = created_by;
+      CreatedAt             = created_at;
+    }
+}
+
+define behavior for ZREFX_I_EMD_REQATT alias Attachments
+persistent table zrefx_emd_reqatt
+lock dependent by _EmdRequest
+authorization dependent by _EmdRequest
+late numbering
+with additional save
+{
+  update;
+  delete;
+
+  field ( readonly ) RequestId, AttachmentId;
+
+  // Action to allow BgPF Class to update DMSID
+  action updateDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
+
+  association _EmdRequest;
+
+  mapping for zrefx_emd_reqatt
+    {
+      RequestId    = request_id;
+      AttachmentId = attachment_id;
+      DmsId        = dmsid;
+      Category     = category;
+      Filename     = filename;
+      Mimetype     = mimetype;
+      Content      = content;
+      Notes        = notes;
+      CreatedBy    = created_by;
+      CreatedAt    = created_at;
+    }
+}
+
+define behavior for ZREFX_I_EMD_WF alias WorkflowInfo
+persistent table zrefx_emd_wf
+lock dependent by _EmdRequest
+authorization dependent by _EmdRequest
+late numbering
+with additional save
+{
+  update;
+  delete;
+
+  field ( readonly ) RequestId, LogUuid, StepCount;
+
+  association _EmdRequest;
+
+  // Auto-increment step count for audit logs
+  determination setStepCount on modify { create; }
+
+  // New determination for SBPA callbacks
+  determination updateParentStatus on modify { create; }
+
+  mapping for zrefx_emd_wf
+    {
+      RequestId         = request_id;
+      LogUuid           = log_uuid;
+      WfInstanceId      = wf_instance_id;
+      StepCount         = step_count;
+      ApprovalStep      = approvalstep;
+      ApprovalStepDesc  = approvalstepdesc;
+      ApproverEmail     = approver_email;
+      CurrentStatus     = current_status;
+      CurrentOwner      = current_owner;
+      CurrentOwnerDesig = currentownerdesig;
+      OrganizationField = organization_field;
+      Comments          = comments;
+      DecisionOutcome   = decision_outcome;
+      SubmissionDate    = submission_date;
+      CreatedBy         = created_by;
+      CreatedAt         = created_at;
+    }
+}

@@ -55,7 +55,7 @@ lock dependent by _BtpConfigurationAll
 authorization dependent by _BtpConfigurationAll
 {
   field ( mandatory : create )
-   ObjectId;
+   ObjectId, Environment ;
 
   field ( readonly )
    SingletonID,
@@ -65,7 +65,7 @@ authorization dependent by _BtpConfigurationAll
    ConfigDeprecationCode_Critlty;
 
   field ( readonly : update )
-   ObjectId;
+   ObjectId, Environment ;
 
   field ( notrigger )
    SingletonID,

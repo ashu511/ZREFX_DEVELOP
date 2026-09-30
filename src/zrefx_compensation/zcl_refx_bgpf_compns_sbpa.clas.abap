@@ -357,7 +357,7 @@ CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
     " =======================================================================
     " GET DYNAMIC CONFIGURATION (INJECT SINGLETON)
     " =======================================================================
-    DATA(lo_config) = zcl_refx_comp_config=>get_instance( ).
+    DATA(lo_config) = zcl_refx_cnp_config=>get_instance( ).
 
     DATA(lv_btp_dest)  = lo_config->get_sbpa_destination( ).
     DATA(lv_wf_def)    = lo_config->get_wf_definition_id( ).
@@ -371,8 +371,9 @@ CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
     " 1. BUILD SBPA JSON PAYLOAD
     " =======================================================================
     DATA(ls_payload) = VALUE ty_sbpa_payload(
-*      definition_id = lv_wf_def "'sa30.sec-rs-dev-6durkmdm.re06rightofwayprocess.rightOfWayProcess'
-      definition_id = 'sa30.sec-rs-dev-6durkmdm.re06rightofwayprocess.rightOfWayProcess'
+
+*     definition_id =  'sa30.sec-rs-dev-6durkmdm.re06compensation.claimProcess'
+     definition_id = lv_wf_def
       context       = gs_context
     ).
     " Serialize to JSON exactly like the Complaints app
@@ -381,8 +382,8 @@ CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
       compress      = abap_true
       pretty_name   = /ui2/cl_json=>pretty_mode-camel_case
       name_mappings = VALUE /ui2/cl_json=>name_mappings(
-                        ( abap = 'ROW_ID' json = 'CompensationId' )
-                         ( abap = 'INBOX_URL' json = 'INBOXURL' )
+                        ( abap = 'CompensationId ' json = 'compensation_id' )
+                         ( abap = 'inbox_url' json = 'inboxurl' )
                       )
     ).
 
@@ -391,8 +392,8 @@ CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
     " =======================================================================
     TRY.
         DATA(lo_destination) = cl_http_destination_provider=>create_by_cloud_destination(
-          i_name = 'sap_process_automation_service' ). " Same BTP Dest as Complaints
-
+*          i_name = 'sap_process_automation_service' ). " Same BTP Dest as Complaints
+           i_name = lv_btp_dest ).
         DATA(lo_http_client) = cl_web_http_client_manager=>create_by_http_destination(
           i_destination = lo_destination ).
 
@@ -400,12 +401,13 @@ CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
 
         lo_request->set_header_field( i_name = 'Content-Type' i_value = 'application/json' ).
         " Using the exact API key and URI from your Complaints reference
-        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = 'bRxySNt3ahOYqHKszaT0cSgKWVCgb4lE' ).
+*        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = 'oTFgNqAySUztqItT91etTzdvUEVGGvV6' ).
+        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = lv_api_key ).
 *        lo_request->set_header_field( i_name = 'irpa-api-key' i_value = lv_api_key ).
         lo_request->set_uri_path( '/workflow/rest/v1/workflow-instances' ).
-        lo_request->set_query( query = 'environmentId=newrealestate' ). " Exact environment ID
-*        DATA(lv_query_string) = |environmentId={ lv_env_id }|.
-*        lo_request->set_query( query = lv_query_string ).
+*       lo_request->set_query( query = 'environmentId=realestate' ). " Exact environment ID
+        DATA(lv_query_string) = |environmentId={ lv_env_id }|.
+        lo_request->set_query( query = lv_query_string ).
 
         lo_request->set_text( lv_json ).
 

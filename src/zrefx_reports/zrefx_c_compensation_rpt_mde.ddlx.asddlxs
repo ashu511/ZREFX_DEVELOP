@@ -1,0 +1,294 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: {
+    typeName: 'Compensation Report',
+    typeNamePlural: 'Compensation Reports',
+    title: { type: #STANDARD, value: 'CompensationId' },
+    description: { value: 'Vendorname' }
+  },
+  presentationVariant: [{
+    sortOrder: [{ by: 'Createddate', direction: #DESC }],
+    visualizations: [{ type: #AS_LINEITEM }]
+  }]
+}
+annotate view ZREFX_C_COMPENSATION_RPT with
+{
+  /* =========================================================================
+     Facets for Object Page
+     ========================================================================= */
+  @UI.facet: [
+    {
+      id: 'HeaderFacetStatus',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'StatusHeader',
+      position: 10
+    },
+    {
+      id: 'GeneralInformation',
+      type: #COLLECTION,
+      label: 'General Information',
+      position: 10
+    },
+    {
+      id: 'BasicData',
+      purpose: #STANDARD,
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Basic Details',
+      parentId: 'GeneralInformation',
+      targetQualifier: 'BasicGroup',
+      position: 10
+    },
+    {
+      id: 'VendorData',
+      purpose: #STANDARD,
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Vendor Details',
+      parentId: 'GeneralInformation',
+      targetQualifier: 'VendorGroup',
+      position: 20
+    },
+    {
+      id: 'WorkflowInformation',
+      type: #COLLECTION,
+      label: 'Workflow & Approval Details',
+      position: 20
+    },
+    {
+      id: 'WorkflowGroup',
+      purpose: #STANDARD,
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Status & Owners',
+      parentId: 'WorkflowInformation',
+      targetQualifier: 'WFGroup',
+      position: 10
+    },
+    {
+      id: 'FinancialGroup',
+      purpose: #STANDARD,
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Financial & Payment Details',
+      parentId: 'WorkflowInformation',
+      targetQualifier: 'FinGroup',
+      position: 20
+    }
+  ]
+
+  /* =========================================================================
+     Basic Details (BasicGroup)
+     ========================================================================= */
+
+  @EndUserText.label: 'Compensation ID'
+  @UI.lineItem: [{ position: 10 }]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 10 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CNP_ID_VH', element: 'CompensationID' } }]
+  CompensationId;
+
+  @EndUserText.label: 'Created Date'
+  @UI.lineItem: [{ position: 20 }]
+  @UI.selectionField: [{ position: 20 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 20 }]
+  Createddate;
+  //  @UI.hidden: true
+  //  @EndUserText.label: 'Status Code'
+  //  @UI.lineItem: [{ position: 30 }]
+  //  @UI.selectionField: [{ position: 30 }]
+  //  @UI.dataPoint: { qualifier: 'StatusHeader', title: 'Status' }
+  //  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 30 }]
+  //  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Value' } }]
+  //  Status;
+  @EndUserText.label: 'Status'
+  @UI.lineItem: [{ position: 35 }]
+  @UI.selectionField: [{ position: 30 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 35 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  StatusDescription;
+  @EndUserText.label: 'Initiator ID'
+  @UI.lineItem: [{ position: 40 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 40 }]
+  Initiatorid;
+
+  @EndUserText.label: 'Initiator Full Name'
+  @UI.lineItem: [{ position: 50 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 50 }]
+  Initiatorfullname;
+
+  @EndUserText.label: 'Initiator Full Name (Arabic)'
+  @UI.lineItem: [{ position: 60 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 60 }]
+  InitiatorfullnameAr;
+
+  @EndUserText.label: 'Power of Attorney (POA)'
+  @UI.lineItem: [{ position: 70 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 70 }]
+  Poa;
+
+  @EndUserText.label: 'Location (GIS)'
+  @UI.lineItem: [{ position: 80 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 80 }]
+  LocationGis;
+
+  @EndUserText.label: 'Title Deed Date (Hijri)'
+  @UI.lineItem: [{ position: 90 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 90 }]
+  TitleDeedDateH;
+
+  @EndUserText.label: 'Title Deed Date (Gregorian)'
+  @UI.lineItem: [{ position: 100 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 100 }]
+  TitleDeedDateG;
+  //  @UI.hidden: true
+  //  @EndUserText.label: 'Category Code'
+  //  @UI.lineItem: [{ position: 110 }]
+  //  @UI.dataPoint: { qualifier: 'BasicGroup', title: 'Compensation Category' }
+  //
+  //  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 110 }]
+  //
+  //  Compnscategory;
+  //  @EndUserText.label: 'Compensation Category'
+  //  @UI.lineItem: [{ position: 115 }]
+  //  @UI.selectionField: [{ position: 40 }]
+  //  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 115 }]
+  //  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CPNCAT', element: 'Description' } }]
+  //  CompensationCatDes;
+
+  @EndUserText.label: 'Reference ID'
+  @UI.lineItem: [{ position: 120 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 170 }]
+  Referenceid;
+
+  @EndUserText.label: 'Project Name'
+  @UI.lineItem: [{ position: 130 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 220 }]
+  Projectname;
+  //  @UI.hidden: true
+  //  @EndUserText.label: 'City Code'
+  //  @UI.lineItem: [{ position: 140 }]
+  //  @UI.dataPoint: { qualifier: 'BasicGroup', title: 'City Code' }
+  //  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 240 }]
+  //  CityCode;
+  @EndUserText.label: 'City'
+  @UI.lineItem: [{ position: 145 }]
+  @UI.selectionField: [{ position: 50 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 245 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
+  CityDescription;
+
+  @EndUserText.label: 'Title Deed No'
+  @UI.lineItem: [{ position: 150 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 270 }]
+  Titledeedno;
+
+  @EndUserText.label: 'Detailed Description'
+  @UI.lineItem: [{ position: 160 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 310 }]
+  Detaileddescription;
+
+  @EndUserText.label: 'Consent Date'
+  @UI.lineItem: [{ position: 170 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 330 }]
+  Consentdate;
+
+  @EndUserText.label: 'Date of Issue'
+  @UI.lineItem: [{ position: 180 }]
+  @UI.fieldGroup: [{ qualifier: 'BasicGroup', position: 350 }]
+  Dateofissue;
+
+
+  /* =========================================================================
+     Vendor Details (VendorGroup)
+     ========================================================================= */
+
+  @EndUserText.label: 'Vendor ID'
+  @UI.lineItem: [{ position: 190 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 10 }]
+  Vendorid;
+
+  @EndUserText.label: 'Vendor Name'
+  @UI.lineItem: [{ position: 200 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 20 }]
+  Vendorname;
+
+  @EndUserText.label: 'Vendor Name (Arabic)'
+  @UI.lineItem: [{ position: 210 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 30 }]
+  VendornameAr;
+
+  @EndUserText.label: 'Vendor Company Name'
+  @UI.lineItem: [{ position: 220 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 40 }]
+  Vendorcompanyname;
+
+  @EndUserText.label: 'Contact Person Name'
+  @UI.lineItem: [{ position: 230 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 50 }]
+  Contactpersonname;
+
+  @EndUserText.label: 'Contact Mobile'
+  @UI.lineItem: [{ position: 240 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 60 }]
+  Contactmobile;
+
+  @EndUserText.label: 'Heirship Certificate No'
+  @UI.lineItem: [{ position: 250 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 70 }]
+  Heirscertificateno;
+
+  @EndUserText.label: 'IBAN'
+  @UI.lineItem: [{ position: 260 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 80 }]
+  Iban;
+
+  @EndUserText.label: 'Contact Email'
+  @UI.lineItem: [{ position: 270 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 100 }]
+  Contactemail;
+
+  @EndUserText.label: 'National ID'
+  @UI.lineItem: [{ position: 280 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 110 }]
+  @UI.selectionField: [{ position: 60 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_CNP_NID_VH', element: 'national_id' } }]
+  NationalId;
+
+  @EndUserText.label: 'CR Number'
+  @UI.lineItem: [{ position: 290 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 120 }]
+  CrNumber;
+
+  @EndUserText.label: 'Financial Impact'
+  @UI.lineItem: [{ position: 300 }]
+  @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 130 }]
+  Financialimpact;
+
+  /* =========================================================================
+     Workflow & Financial Details (FinGroup)
+     ========================================================================= */
+
+  @EndUserText.label: 'Approval Step Description'
+  //  @UI.lineItem: [{ position: 310 }]
+  @UI.fieldGroup: [{ qualifier: 'FinGroup', position: 10 }]
+  ApprovalStepDesc;
+
+  @EndUserText.label: 'Approver Email'
+  //  @UI.lineItem: [{ position: 320 }]
+  @UI.fieldGroup: [{ qualifier: 'FinGroup', position: 20 }]
+  ApproverEmail;
+
+  @EndUserText.label: 'Current Status'
+  //  @UI.lineItem: [{ position: 330 }]
+  @UI.fieldGroup: [{ qualifier: 'FinGroup', position: 30 }]
+  CurrentStatus;
+
+  @EndUserText.label: 'Current Owner'
+  //  @UI.lineItem: [{ position: 340 }]
+  @UI.fieldGroup: [{ qualifier: 'FinGroup', position: 40 }]
+  CurrentOwner;
+
+  @EndUserText.label: 'Comments'
+  //  @UI.lineItem: [{ position: 350 }]
+  @UI.fieldGroup: [{ qualifier: 'FinGroup', position: 50 }]
+  Comments;
+
+}

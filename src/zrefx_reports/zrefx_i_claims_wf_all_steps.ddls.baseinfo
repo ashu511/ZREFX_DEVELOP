@@ -3,6 +3,7 @@
 {
 "FROM":
 [
+"ZREFX_I_WF_CLM_MAX",
 "ZREFX_WF_CLM"
 ],
 "ASSOCIATED":

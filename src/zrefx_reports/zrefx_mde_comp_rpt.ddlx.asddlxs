@@ -1,117 +1,269 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: {
-  typeName: 'Complaint',
-  typeNamePlural: 'Complaints Report'
+@UI: {
+  headerInfo: {
+    typeName: 'Complaint Workflow Track',
+    typeNamePlural: 'Complaint Workflow Tracks',
+    title: { type: #STANDARD, value: 'ComplaintId' },
+    description: { value: 'Subject' }
+  }
 }
+@Search.searchable: true
+
 annotate view ZREFX_C_COMP_RPT with
 {
+  /* --------------------------------------------------------------------
+     FACETS DEFINITION (Tabs & Groups)
+     -------------------------------------------------------------------- */
+  @UI.facet: [
+    // Header Facet for Quick Overview
+    {
+      id: 'HeaderStatus',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'ComplaintStatus',
+      position: 10
+    },
+    {
+      id: 'HeaderSla',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'SlaStatus',
+      position: 20
+    },
 
+    // Standard Facet Layout (Tabs)
+    {
+      id: 'TabComplaintInfo',
+      label: 'Complaint Details',
+      type: #COLLECTION,
+      position: 10
+    },
+    {
+      id: 'TabWorkflowInfo',
+      label: 'Workflow Details',
+      type: #COLLECTION,
+      position: 20
+    },
+
+    // Field Groups within Complaint Details Tab
+    {
+      id: 'GeneralData',
+      parentId: 'TabComplaintInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'General Information',
+      targetQualifier: 'GrpGeneralData',
+      position: 10
+    },
+    {
+      id: 'VendorData',
+      parentId: 'TabComplaintInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Vendor Information',
+      targetQualifier: 'GrpVendorData',
+      position: 20
+    },
+    {
+      id: 'LocationData',
+      parentId: 'TabComplaintInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Location & Division',
+      targetQualifier: 'GrpLocationData',
+      position: 30
+    },
+
+    // Field Groups within Workflow Details Tab
+    {
+      id: 'WfGeneralData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Workflow Instance & Step',
+      targetQualifier: 'GrpWfGeneral',
+      position: 10
+    },
+    {
+      id: 'WfApprovalData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Approval & Owner Info',
+      targetQualifier: 'GrpWfApproval',
+      position: 20
+    },
+    {
+      id: 'WfSlaData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'SLA & Escalation Details',
+      targetQualifier: 'GrpWfSla',
+      position: 30
+    },
+    {
+      id: 'WfLegalData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Legal & Final Outcome',
+      targetQualifier: 'GrpWfLegal',
+      position: 40
+    }
+  ]
+
+  /* --------------------------------------------------------------------
+     FIELD LEVEL ANNOTATIONS
+     -------------------------------------------------------------------- */
+
+  // --- Complaint Fields ---
 
   @EndUserText.label: 'Complaint ID'
-  @UI: { lineItem: [ { position: 10 } ],
-  identification: [{ position: 10 }],
-  selectionField: [ { position: 10 } ]
-       }
+  @UI.lineItem: [{ position: 10, importance: #HIGH }]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 10 }]
+  @Search.defaultSearchElement: true
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_ID_VH', element: 'ComplaintId' } }]
   ComplaintId;
 
-  // Single Selection Field (Filter) + F4 Value Help
-  @EndUserText.label: 'Complaint Status'
-  @UI.selectionField: [{ position: 20 }]
-  @UI.textArrangement: #TEXT_ONLY
-  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Value' } }]
-  @UI.lineItem: [{ position: 20 }]
-  Status;
-
-
-  @EndUserText.label: 'Vendor ID'
-  @UI.selectionField: [{ position: 30 }]
-  @UI.textArrangement: #TEXT_ONLY
-  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_VENDOR_VH', element: 'VendorId' } }]
-  @UI.lineItem: [{ position: 30 }]
-  Vendorid;
-
-  @EndUserText.label: 'Vendor Company Name'
-  @UI.lineItem: [{ position: 40 }]
-  Vendorcompanyname;
-
-  
-  @EndUserText.label: 'Complaint Category'
-  @UI.selectionField: [{ position: 40 }]
-  @UI.textArrangement: #TEXT_ONLY
-  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_COMPCAT', element: 'Value' } }]
-  @UI.lineItem: [{ position: 40 }]
-  
-  Complaintcategory;
-
   @EndUserText.label: 'Created Date'
-  @UI.selectionField: [{ position: 60 }]
-  @UI.textArrangement: #TEXT_ONLY
-
-  @UI.lineItem: [{ position: 60 }]
+  @UI.selectionField: [{ position: 20 }]
+  @UI.lineItem: [{ position: 20, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 20 }]
   Createddate;
 
+  @EndUserText.label: 'Status'
+  @UI.lineItem: [{ position: 35, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 35 }]
+  @UI.selectionField: [{ position: 20 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  Status;
+
+  @EndUserText.label: 'Category'
+  @UI.lineItem: [{ position: 40, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 40 }]
+  Complaintcategory;
+
+  @EndUserText.label: 'Type'
+  @UI.lineItem: [{ position: 50, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 50 }]
+  Complainttype;
+
+  //  @EndUserText.label: 'Urgency'
+  //  @UI.lineItem: [{ position: 60, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 60 }]
+  //  Urgency;
+
+  @EndUserText.label: 'Financial Impact'
+  @UI.lineItem: [{ position: 60, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 60 }]
+  Financialimpact;
+
+  @EndUserText.label: 'Subject'
+  @UI.lineItem: [{ position: 70, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 70 }]
+  Subject;
+
+  @EndUserText.label: 'Project ID'
+  @UI.lineItem: [{ position: 71, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 50 }]
+  @UI.selectionField: [{ position: 30 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_PID_VH', element: 'projectid' } }]
+  Projectid;
+
+  @EndUserText.label: 'Project Name'
+  @UI.lineItem: [{ position: 72, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 60 }]
+  Projectname;
+
+  @EndUserText.label: 'Requested Outcome'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 80 }]
+  Requestedoutcome;
+
+  @EndUserText.label: 'Detailed Description'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 90 }]
+  Detaileddescription;
+
+  @EndUserText.label: 'Incident Date'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 100 }]
+  Incidentdate;
+
+  @EndUserText.label: 'Requestor Email'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 110 }]
+  Requestoremail;
+
+  // Vendor Information
+  @EndUserText.label: 'Vendor ID'
+  @UI.lineItem: [{ position: 80, importance: #LOW }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 10 }]
+  Vendorid;
+
+  @EndUserText.label: 'Vendor Name'
+  @UI.lineItem: [{ position: 90, importance: #LOW }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 20 }]
+  Vendorname;
+
+  //  @EndUserText.label: 'Vendor Company Name'
+  //  @UI.lineItem: [{ position: 91, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 30 }]
+  //  Vendorcompanyname;
+
   @EndUserText.label: 'Contact Person Name'
-  @UI.lineItem: [{ position: 70 }]
+  @UI.lineItem: [{ position: 92, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 40 }]
   Contactpersonname;
 
   @EndUserText.label: 'Contact Mobile'
-  @UI.lineItem: [{ position: 80 }]
+
+  @UI.lineItem: [{ position: 93, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 50 }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
   Contactmobile;
 
   @EndUserText.label: 'Contact Email'
-  @UI.lineItem: [{ position: 90 }]
+  @UI.lineItem: [{ position: 94, importance: #MEDIUM }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
   Contactemail;
 
-  @EndUserText.label: 'Legal Flag'
-  @UI.lineItem: [{ position: 100 }]
-  Legalflag;
+  @EndUserText.label: 'Vendor Registration No.'
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 70 }]
+  Vendorregistrationno;
 
-  @EndUserText.label: 'Source Channel'
-  @UI.lineItem: [{ position: 110 }]
-  Sourcechannel;
+  @EndUserText.label: 'CR Number'
+  @UI.lineItem: [{ position: 95, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 80 }]
+  CrNumber;
 
-  @EndUserText.label: 'Complaint Type'
-  @UI.lineItem: [{ position: 120 }]
-  Complainttype;
+  @EndUserText.label: 'National ID'
+  @UI.lineItem: [{ position: 96, importance: #MEDIUM }]
+  @UI.selectionField: [{ position: 40 }]
 
-  @EndUserText.label: 'Urgency'
-  @UI.lineItem: [{ position: 130 }]
-  Urgency;
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_NID_VH', element: 'national_id' } }]
+  NationalId;
 
-  @EndUserText.label: 'Reference Type'
-  @UI.lineItem: [{ position: 140 }]
-  Referencetype;
-
-  @EndUserText.label: 'Reference ID'
-  @UI.lineItem: [{ position: 150 }]
-  Referenceid;
-
-  @EndUserText.label: 'Land ID'
-  @UI.lineItem: [{ position: 160 }]
-  Landid;
-
-  @EndUserText.label: 'Title Deed No'
-  @UI.lineItem: [{ position: 170 }]
-  Titledeedno;
-
-  @EndUserText.label: 'Project ID'
-  @UI.lineItem: [{ position: 180 }]
-  Projectid;
-
-  @EndUserText.label: 'Claim Reference No'
-  @UI.lineItem: [{ position: 190 }]
-  Claimreferenceno;
-
+  // Location & Administrative Details
   @EndUserText.label: 'Region'
-  @UI.lineItem: [{ position: 200 }]
+  @UI.lineItem: [{ position: 97, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 10 }]
   Region;
 
-  @EndUserText.label: 'Detailed Description'
-  @UI.lineItem: [{ position: 210 }]
-  Detaileddescription;
+  @EndUserText.label: 'City'
 
-  @EndUserText.label: 'Financial Impact'
-  @UI.lineItem: [{ position: 220 }]
-  Financialimpact;
+  @UI.lineItem: [{ position: 100, importance: #MEDIUM }]
+  @UI.selectionField: [{ position: 50 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
+  City;
+
+  @EndUserText.label: 'Main Division'
+  @UI.lineItem: [{ position: 98, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 30 }]
+  Maindivision;
+
+  @EndUserText.label: 'Main Division Description'
+  @UI.lineItem: [{ position: 99, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 40 }]
+  Maindivdescription;
+
+
+
+
+
+
+
 }

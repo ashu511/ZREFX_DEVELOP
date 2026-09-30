@@ -92,6 +92,7 @@ define behavior for ZREFX_C_ROW_DIGITAL_ATT alias DigiSignAttachment
 
 define behavior for ZREFX_C_ROW_LC alias LandClassification
 {
+
   use update;
   use delete;
 

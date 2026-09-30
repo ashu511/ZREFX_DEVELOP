@@ -7,4 +7,9 @@ define service ZREFX_SD_ROW_REPORT {
   expose ZREFX_ROW_REPORT;
   expose ZREFX_ROW_C_REPORT;
   expose ZREFX_C_WF_ROW;
+  expose ZREFX_WF_ROW_JOIN;
+  expose ZREFX_ROW_REPORT_WF_MAX;
+  expose ZREFX_I_WF_ROW;
+  expose ZREFX_WBS_VH;
+  expose ZREFX_STAGE_VH;
 }

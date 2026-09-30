@@ -8,6 +8,7 @@ define view entity ZREFX_C_WF_COM
   key ComplaintId,
   key LogUuid,
       WfInstanceId,
+      StepCount,
       ApprovalStep,
       ApprovalStepDesc,
       ApproverEmail,

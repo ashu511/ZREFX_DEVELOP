@@ -3,9 +3,11 @@
 @EndUserText.label: 'Vendor help for Complaints'
 @Metadata.ignorePropagatedAnnotations: true
 define view entity ZREFX_COMP_VENDOR_VH
-  as select from zrefx_complaint as _Complants
+  as select distinct from zrefx_complaint as _Complants
 {
+
   key complaint_id as ComplaintId,
   key vendorid     as VendorId,
       vendorname   as VendorName
-}
+}where vendorid != ''
+

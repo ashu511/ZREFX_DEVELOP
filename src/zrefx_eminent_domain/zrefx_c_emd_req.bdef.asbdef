@@ -1,0 +1,28 @@
+projection;
+strict ( 2 );
+
+define behavior for ZREFX_C_EMD_REQ alias EmdRequest
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _Attachments { create; }
+  use association _WorkflowInfo { create; }
+}
+
+define behavior for ZREFX_C_EMD_REQATT alias Attachments
+{
+  use update;
+  use delete;
+
+  use association _EmdRequest;
+}
+
+define behavior for ZREFX_C_EMD_WF alias WorkflowInfo
+{
+  use update;
+  use delete;
+
+  use association _EmdRequest;
+}

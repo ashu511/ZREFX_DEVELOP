@@ -16,7 +16,7 @@ with additional save
   association _Attachments { create; }
   association _WorkflowInfo { create; }
   determination setInitialDate on modify { create; }
-  static action UpdateDivision parameter ZREFX_A_UI_UPDATE result [1] $self;
+  static action UpdateDivision parameter ZREFX_A_UI_UPDATE_CNP result [1] $self;
   field ( readonly ) CompensationId, Createddate, Legalflag, MainDivision;
   mapping for zrefx_compns
     {
@@ -31,6 +31,7 @@ with additional save
       //      Preferredlanguage    = preferredlanguage;
       Vendorid                = vendorid;
       Vendorname              = vendorname;
+      VendornameAr            = vendorname_ar;
       Vendoraltnum            = vendoraltnum;
       Vendorcompanyname       = vendorcompanyname;
       Contactpersonname       = contactpersonname;
@@ -51,6 +52,9 @@ with additional save
       PaymentTerm             = paymentterm;
       BudgetCheck             = budgetcheck;
       //      Vendoraddress        = vendoraddress;
+      Initiatorid             = initiatorid;
+      Initiatorfullname       = initiatorfullname;
+      InitiatorFullNameAR     = initiatorfullname_ar;
       Compensationcategory    = compnscategory;
       Sourcechannel           = sourcechannel;
       Compensationtype        = compnstype;
@@ -66,7 +70,7 @@ with additional save
       Region                  = region;
       MainDivision            = maindivision;
       Titledeedno             = titledeedno;
-      City                    = city;
+      CityCode                = city;
       OtherCity               = othercity;
       Compnssubject           = compnssubject;
       Incidentdate            = incidentdate;
@@ -141,6 +145,7 @@ with additional save
   association _Compensation;
   // Every time SBPA does a POST to this entity, this logic will run.
   determination updateParentStatus on modify { create; }
+  determination calculateStepNumber on modify{create; }
   mapping for zrefx_wf_compns
     {
       CompensationId     = compns_id;

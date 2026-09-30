@@ -50,6 +50,9 @@ with additional save
       Lengthmrequested      = lengthmrequested;
       Plancompletiondate    = plancompletiondate;
       Previousrequestno     = previousrequestno;
+      PreviousRequestorDept = previousrequestor_dept;
+      PreviousRequestorId   = previousrequestor_id;
+      PreviousRequestorName = previousrequestor_name;
       Projectapprovalyear   = projectapprovalyear;
       Projectbudgetyear     = projectbudgetyear;
       Projectcostsar        = projectcostsar;
@@ -146,11 +149,14 @@ with additional save
   // Every time SBPA does a POST to this entity, this logic will run.
   determination updateParentStatus on modify { create; }
 
+  determination setInitialDefaults on modify { create; }
+
   mapping for zrefx_gl_workin
     {
       RequestId         = request_id;
       LogUuid           = log_uuid;
       WfInstanceId      = wf_instance_id;
+      StepCount         = stepcount;
       Approvalstep      = approvalstep;
       Approvalstepdesc  = approvalstepdesc;
       ApproverEmail     = approver_email;

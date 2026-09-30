@@ -1,110 +1,375 @@
-@Metadata.layer: #PARTNER
-@EndUserText.label: 'Work Flow Tracking Report'
+@Metadata.layer: #CORE
 @UI: {
   headerInfo: {
-    typeName: 'Complaint',
-    typeNamePlural: 'Complaints',
-    title: {
-             type:#STANDARD,
-            label: 'Complaint',
-            value: 'ComplaintId'
-           }
+    typeName: 'Complaint Workflow Track',
+    typeNamePlural: 'Complaint Workflow Tracks',
+    title: { type: #STANDARD, value: 'ComplaintId' },
+    description: { value: 'Subject' }
   }
 }
-@UI.presentationVariant: [{
-    sortOrder: [{
-        by: 'ApprovalStep',
-        direction: #ASC
-    }]
-}]
-annotate entity ZREFX_C_COMP_WF_TRACK with
+@Search.searchable: true
+
+annotate view ZREFX_C_COMP_WF_TRACK with
 {
-
+  /* --------------------------------------------------------------------
+     FACETS DEFINITION (Tabs & Groups)
+     -------------------------------------------------------------------- */
   @UI.facet: [
-      // --- TABS (Collections) ---
-      { id: 'idInfo',
-        type: #COLLECTION,
-        label: 'Complaint Information',
-         position: 10 },
+    // Header Facet for Quick Overview
+    {
+      id: 'HeaderStatus',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'ComplaintStatus',
+      position: 10
+    },
+    {
+      id: 'HeaderSla',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'SlaStatus',
+      position: 20
+    },
 
-            {
-                            id : 'ComplaintId',
-                            purpose: #STANDARD,
-                            type: #IDENTIFICATION_REFERENCE,
-                            label: 'Complaint Id',
-                            parentId:'idInfo',
-                            position: 10
-                   }
-         ]
+    // Standard Facet Layout (Tabs)
+    {
+      id: 'TabComplaintInfo',
+      label: 'Complaint Details',
+      type: #COLLECTION,
+      position: 10
+    },
+    {
+      id: 'TabWorkflowInfo',
+      label: 'Workflow Details',
+      type: #COLLECTION,
+      position: 20
+    },
 
-  @EndUserText.label: 'Complaint Id'
-  @UI: { lineItem: [ { position: 10, label: 'Complaint Id'  } ],
-  identification: [{ position: 10, label: 'Complaint Id' }],
-  selectionField: [ { position: 10 } ]
-       }
+    // Field Groups within Complaint Details Tab
+    {
+      id: 'GeneralData',
+      parentId: 'TabComplaintInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'General Information',
+      targetQualifier: 'GrpGeneralData',
+      position: 10
+    },
+    {
+      id: 'VendorData',
+      parentId: 'TabComplaintInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Vendor Information',
+      targetQualifier: 'GrpVendorData',
+      position: 20
+    },
+    {
+      id: 'LocationData',
+      parentId: 'TabComplaintInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Location & Division',
+      targetQualifier: 'GrpLocationData',
+      position: 30
+    },
+
+    // Field Groups within Workflow Details Tab
+    {
+      id: 'WfGeneralData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Workflow Instance & Step',
+      targetQualifier: 'GrpWfGeneral',
+      position: 10
+    },
+    {
+      id: 'WfApprovalData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Approval & Owner Info',
+      targetQualifier: 'GrpWfApproval',
+      position: 20
+    },
+    {
+      id: 'WfSlaData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'SLA & Escalation Details',
+      targetQualifier: 'GrpWfSla',
+      position: 30
+    },
+    {
+      id: 'WfLegalData',
+      parentId: 'TabWorkflowInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Legal & Final Outcome',
+      targetQualifier: 'GrpWfLegal',
+      position: 40
+    }
+  ]
+
+  /* --------------------------------------------------------------------
+     FIELD LEVEL ANNOTATIONS
+     -------------------------------------------------------------------- */
+
+  // --- Complaint Fields ---
+
+  @EndUserText.label: 'Complaint ID'
+  @UI.lineItem: [{ position: 10, importance: #HIGH }]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 10 }]
+  @Search.defaultSearchElement: true
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_ID_VH', element: 'ComplaintId' } }]
   ComplaintId;
 
+  @EndUserText.label: 'Created Date'
+  @UI.selectionField: [{ position: 20 }]
+  @UI.lineItem: [{ position: 20, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 20 }]
+  Createddate;
+
+  @EndUserText.label: 'Status'
+  @UI.lineItem: [{ position: 35, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 35 }]
+  @UI.selectionField: [{ position: 20 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  Status;
+
+  //  @EndUserText.label: 'Category'
+  //  @UI.lineItem: [{ position: 40, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 40 }]
+  //  Complaintcategory;
+
+  @EndUserText.label: 'Type'
+  @UI.lineItem: [{ position: 50, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 50 }]
+  Complainttype;
+
+  //  @EndUserText.label: 'Urgency'
+  //  @UI.lineItem: [{ position: 60, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 60 }]
+  //  Urgency;
+
+  @EndUserText.label: 'Financial Impact'
+  @UI.lineItem: [{ position: 60, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 60 }]
+  Financialimpact;
+
+  @EndUserText.label: 'Subject'
+  @UI.lineItem: [{ position: 70, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 70 }]
+  Subject;
+
+  @EndUserText.label: 'Project ID'
+  @UI.lineItem: [{ position: 71, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 50 }]
+  @UI.selectionField: [{ position: 30 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_PID_VH', element: 'projectid' } }]
+  Projectid;
+
+  @EndUserText.label: 'Project Name'
+  @UI.lineItem: [{ position: 72, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 60 }]
+  Projectname;
+
+  @EndUserText.label: 'Requested Outcome'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 80 }]
+  Requestedoutcome;
+
+  @EndUserText.label: 'Detailed Description'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 90 }]
+  Detaileddescription;
+
+  @EndUserText.label: 'Incident Date'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 100 }]
+  Incidentdate;
+
+  @EndUserText.label: 'Requestor Email'
+  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 110 }]
+  Requestoremail;
+
+  // Vendor Information
+  @EndUserText.label: 'Vendor ID'
+  @UI.lineItem: [{ position: 80, importance: #LOW }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 10 }]
+  Vendorid;
+
+  @EndUserText.label: 'Vendor Name'
+  @UI.lineItem: [{ position: 90, importance: #LOW }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 20 }]
+  Vendorname;
+
+  //  @EndUserText.label: 'Vendor Company Name'
+  //  @UI.lineItem: [{ position: 91, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 30 }]
+  //  Vendorcompanyname;
+
+  @EndUserText.label: 'Contact Person Name'
+  @UI.lineItem: [{ position: 92, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 40 }]
+  Contactpersonname;
+
+  @EndUserText.quickInfo: 'Enter Contact person Mobile Number'
+  @EndUserText.label: 'Contact Mobile'
+  @UI.lineItem: [{ position: 93, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 50 }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+  Contactmobile;
+
+
+  @UI.lineItem: [{ position: 94, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 60 }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+  Contactemail;
+
+  @EndUserText.label: 'Vendor Registration No.'
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 70 }]
+  Vendorregistrationno;
+
+  @EndUserText.label: 'CR Number'
+  @UI.lineItem: [{ position: 95, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 80 }]
+  CrNumber;
+
+  @EndUserText.label: 'National ID'
+  @UI.lineItem: [{ position: 96, importance: #MEDIUM }]
+  @UI.selectionField: [{ position: 40 }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 90 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_NID_VH', element: 'national_id' } }]
+  NationalId;
+
+  // Location & Administrative Details
   @EndUserText.label: 'Region'
-  @UI: { lineItem: [ { position: 40, label: 'Region'  } ],
-  identification: [{ position: 40, label: 'Region' }],
-  selectionField: [ { position: 20 } ]
-   }
-  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_REGION_VH', element: 'Region' } }]
+  @UI.lineItem: [{ position: 97, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 10 }]
   Region;
 
+  @EndUserText.label: 'City'
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 20 }]
+  @UI.selectionField: [{ position: 50 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
+  City;
+
   @EndUserText.label: 'Main Division'
-  @UI: { lineItem: [ { position: 50, label: 'Main Division'  } ],
-  identification: [{ position: 50, label: 'Main Division' }],
-  selectionField: [ { position: 30 } ]
-  }
+  @UI.lineItem: [{ position: 98, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 30 }]
   Maindivision;
 
-  @UI: { lineItem: [ { position: 60, label: 'Current Status'  } ],
-  identification: [{ position: 60, label: 'Current Status' }]
-  }
+  @EndUserText.label: 'Main Division Description'
+  @UI.lineItem: [{ position: 99, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 40 }]
+  Maindivdescription;
+
+  // --- Workflow Fields ---
+
+  //  @EndUserText.label: 'Workflow Instance ID'
+  //  @UI.lineItem: [{ position: 100, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 10 }]
+  //  WfInstanceId;
+
+  //  @EndUserText.label: 'Step Count'
+  //  @UI.lineItem: [{ position: 110, importance: #HIGH }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 20 }]
+  //  Stepcount;
+
+  //  @EndUserText.label: 'Approval Step'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 30 }]
+  //  Approvalstep;
+
+  @EndUserText.label: 'Current Status'
+  @UI.lineItem: [{ position: 120, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 10 }]
   CurrentStatus;
 
-  @UI: { lineItem: [ { position: 70, label: 'Submission From Date'  } ],
-  identification: [{ position: 70, label: 'Submission From Date' }]
-  }
-  SubmissionFromDate;
+  @EndUserText.label: 'Approval Step Description'
+  @UI.lineItem: [{ position: 130, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 20 }]
+  Approvalstepdesc;
 
-  @UI: { lineItem: [ { position: 80, label: 'Submission To Date'  } ],
-  identification: [{ position: 80, label: 'Submission To Date' }]
-  }
-  SubmissionToDate;
-
-  @UI: { lineItem: [ { position: 85, label: 'Approval Step'  } ],
-  identification: [{ position: 85, label: 'Approval Step' }]
-  }
-  ApprovalStep;
-
-  @UI: { lineItem: [ { position: 87, label: 'Approval Step Dec'  } ],
-  identification: [{ position: 87, label: 'Approval Step Dec' }]
-  }
-  ApprovalStepDesc;
-
-  @UI: { lineItem: [ { position: 90, label: 'Current Owner'  } ],
-  identification: [{ position: 90, label: 'Current Owner' }]
-  }
+  @EndUserText.label: 'Current Owner'
+  @UI.lineItem: [{ position: 140, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 30 }]
   CurrentOwner;
 
-  @EndUserText.label: 'Days Open'
-  @UI: { lineItem: [ { position: 100, label: 'Days Open'  } ],
-  identification: [{ position: 100, label: 'Days Open' }],
-  selectionField: [ { position: 40 } ]
-  }
-  DaysOpen;
+  @EndUserText.label: 'Approver Email'
+  @UI.lineItem: [{ position: 150, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 40 }]
+  ApproverEmail;
 
-  @UI: { lineItem: [ { position: 110, label: 'SLA Status'  } ],
-  identification: [{ position: 110, label: 'SLA Status' }]
-  }
-  SlaStatus;
+  @EndUserText.label: 'Comments'
+  @UI.lineItem: [{ position: 160, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 50 }]
+  Comments;
 
-  @UI: { lineItem: [ { position: 120, label: 'Legal Flag'  } ],
-  identification: [{ position: 120, label: 'Legal Flag' }]
-  }
-  Legalflag;
 
+
+  //  @EndUserText.label: 'Current Owner Designation'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 30 }]
+  //  CurrentOwnerDesig;
+
+
+
+  //  @EndUserText.label: 'Authority Level'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 50 }]
+  //  AuthorityLevel;
+
+
+
+  //  // SLA & Escalation
+  //  @EndUserText.label: 'SLA Status'
+  //  @UI.lineItem: [{ position: 150, importance: #HIGH }]
+  //  @UI.dataPoint: { qualifier: 'SlaStatus', title: 'SLA Status' }
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 10 }]
+  //  SlaStatus;
+  //
+  //  @EndUserText.label: 'Days Open'
+  //  @UI.lineItem: [{ position: 160, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 20 }]
+  //  DaysOpen;
+  //
+  //  @EndUserText.label: 'Days Pending'
+  //  @UI.lineItem: [{ position: 170, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 30 }]
+  //  DaysPending;
+  //
+  //  @EndUserText.label: 'Submission From Date'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 40 }]
+  //  SubmissionFromDate;
+  //
+  //  @EndUserText.label: 'Submission To Date'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 50 }]
+  //  SubmissionToDate;
+  //
+  //  @EndUserText.label: 'Escalation Triggered'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 60 }]
+  //  EscalationTriggered;
+  //
+  //  @EndUserText.label: 'Escalation Date'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 70 }]
+  //  EscalationDate;
+  //
+  //  // Legal & Closure
+  //  @EndUserText.label: 'Legal Involvement'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfLegal', position: 10 }]
+  //  LegalInvolvement;
+  //
+  //  @EndUserText.label: 'Legal Review Required'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfLegal', position: 20 }]
+  //  LegalReviewReq;
+  //
+  //  @EndUserText.label: 'Legal Decision'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfLegal', position: 30 }]
+  //  LegalDecision;
+  //
+  //  @EndUserText.label: 'Decision Outcome'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfLegal', position: 40 }]
+  //  DecisionOutcome;
+  //
+  //  @EndUserText.label: 'Final Decision'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfLegal', position: 50 }]
+  //  FinalDecision;
+  //
+  //  @EndUserText.label: 'Closure Date'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfLegal', position: 60 }]
+  //  ClosureDate;
 }

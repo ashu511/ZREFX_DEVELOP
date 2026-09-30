@@ -12,7 +12,10 @@ define root view entity ZREFX_I_CLM_RPT
       status               as Status,
 
       createddate          as Createddate,
+      national_id          as NationalID,
+      cr_number            as CRNumber,
       vendorid             as Vendorid,
+      poa                  as Poa,
       contactpersonname    as Contactpersonname,
       vendorregistrationno as Vendorregistrationno,
       contactemail         as Contactemail,
