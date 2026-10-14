@@ -5,7 +5,7 @@ CLASS lhc_workflowinfo DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS updateParentStatus FOR DETERMINE ON MODIFY
       IMPORTING keys FOR WorkflowInfo~updateParentStatus.
     METHODS calculateStepNumber FOR DETERMINE ON MODIFY
-      keys FOR WorkflowInfo~calculateStepNumber.
+       keys FOR WorkflowInfo~calculateStepNumber.
 
 ENDCLASS.
 
@@ -92,7 +92,7 @@ CLASS lhc_workflowinfo IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD calculateStepNumber.
-   " 1. Read keys of target workflow entities
+    " 1. Read keys of target workflow entities
     READ ENTITIES OF zrefx_i_claims IN LOCAL MODE
       ENTITY WorkflowInfo
         FIELDS ( ClaimId StepCount )
@@ -206,7 +206,7 @@ CLASS lhc_attachments IMPLEMENTATION.
     SELECT SINGLE config_value
       FROM zrefx_btp_config
       WHERE object_id   = 'repository_id'
-      INTO @lv_repo_id.
+      INTO @lv_repo_id .
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
 
@@ -453,12 +453,19 @@ CLASS lsc_zrefx_i_claims IMPLEMENTATION.
                                             description   = ls_claims-Detaileddescription
                                             status        = ls_claims-Status
 *                                            CreatedBy     = lv_user_name
-                                            submittedby   = CONV string( ls_claims-requestoremail ) "lv_user_name
+*                                            submittedby   = CONV string( ls_claims-requestoremail ) "lv_user_name
+                                            submittedby   = COND string( WHEN ls_claims-requestoremail IS NOT INITIAL
+                                                                  THEN CONV string( ls_claims-requestoremail )
+                                                                  ELSE CONV string( ls_claims-Contactemail ) )
                                             landid        = ls_claims-Landid
                                             titledeed     = ls_claims-Titledeedno
                                             vendoremail   = ls_claims-Contactemail
-                                            vendorname_en = ls_claims-Vendorname
-                                            vendorname_ar = ls_claims-Vendorname
+                                            vendorname_en = COND #( WHEN ls_claims-Vendorname IS NOT INITIAL
+                                                             THEN ls_claims-Vendorname
+                                                             ELSE ls_claims-Contactpersonname )
+                                            vendorname_ar = COND #( WHEN ls_claims-Vendorname IS NOT INITIAL
+                                                             THEN ls_claims-Vendorname
+                                                             ELSE ls_claims-Contactpersonname )
                                             submittedon   = ls_claims-Createddate
                                            ).
 
@@ -509,12 +516,19 @@ CLASS lsc_zrefx_i_claims IMPLEMENTATION.
                                             description   = ls_full-Detaileddescription
                                             status        = ls_full-Status
 *                                            CreatedBy     = lv_user_name
-                                            submittedby   = CONV string( ls_full-requestoremail ) "lv_user_name
+*                                            submittedby   = CONV string( ls_full-requestoremail ) "lv_user_name
+                                            submittedby   = COND string( WHEN ls_claims-requestoremail IS NOT INITIAL
+                                                                  THEN CONV string( ls_claims-requestoremail )
+                                                                  ELSE CONV string( ls_claims-Contactemail ) )
                                             landid        = ls_full-Landid
                                             titledeed     = ls_full-Titledeedno
                                             vendoremail   = ls_full-Contactemail
-                                            vendorname_en = ls_full-Vendorname
-                                            vendorname_ar = ls_full-Vendorname
+                                            vendorname_en = COND #( WHEN ls_claims-Vendorname IS NOT INITIAL
+                                                             THEN ls_claims-Vendorname
+                                                             ELSE ls_claims-Contactpersonname )
+                                            vendorname_ar = COND #( WHEN ls_claims-Vendorname IS NOT INITIAL
+                                                             THEN ls_claims-Vendorname
+                                                             ELSE ls_claims-Contactpersonname )
 *                                            createddate   = ls_full-Createddate
                                             submittedon   = ls_full-Createddate
                 ).

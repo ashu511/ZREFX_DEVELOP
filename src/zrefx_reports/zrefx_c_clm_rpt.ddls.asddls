@@ -2,41 +2,108 @@
 @EndUserText.label: 'Claims Report Projection'
 @Metadata.allowExtensions: true
 define root view entity ZREFX_C_CLM_RPT
-  as select from ZREFX_I_CLM_RPT
+  provider contract transactional_query
+  as projection on ZREFX_I_CLM_RPT
+
 {
   key ClaimId,
-
-      @ObjectModel.text.element: ['StatusDescription']
-      @UI.textArrangement: #TEXT_ONLY
-      Status,
       Createddate,
+      statuscode,
       Vendorid,
-      NationalID,
-      CRNumber,
-      Poa,
+      Vendorname,
+      Vendorcompanyname,
       Contactpersonname,
+      Contactmobile,
       Vendorregistrationno,
       Contactemail,
+      NationalId,
+      CrNumber,
+      Poa,
+      LocationGis,
+      TitleDeedDateH,
+      TitleDeedDateG,
+      Legalflag,
+      Paymentterm,
+      Budgetcheck,
+      Vendoraddress,
+      Vendoraltnum,
       Claimcategory,
       Sourcechannel,
       Claimtype,
       Urgency,
       Referencetype,
       Referenceid,
+      Landid,
+      Contractnumber,
       Leasenumber,
       Projectid,
       Projectname,
       Claimreferenceno,
       Region,
+      CityCode,
       City,
+      Status,
+      Othercity,
+      Maindivision,
+      Titledeedno,
       Claimsubject,
       Incidentdate,
       Requestedpaymentdate,
       Detaileddescription,
       Claimamount,
+      Confirminformation,
+      Consentdate,
+      Requestoremail,
+      Createdby,
+      Lastchangedat,
+      Locallastchangedat,
+      WfInstanceId,
+      Stepcount,
+      Approvalstep,
+      Approvalstepdesc,
+      ApproverEmail,
+      CurrentStatus,
+      CurrentOwnerDesig,
+      OrganizationField,
+      Comments,
+      DaysOpen,
+      SlaStatus,
+      SubmissionFromDate,
+      SubmissionToDate
 
-      @UI.hidden: true
-      _Status.Description as StatusDescription
+      //  key ClaimId,
+      //
+      //      @ObjectModel.text.element: ['StatusDescription']
+      //      @UI.textArrangement: #TEXT_ONLY
+      //      Status,
+      //      Createddate,
+      //      Vendorid,
+      //      NationalID,
+      //      CRNumber,
+      //      Poa,
+      //      Contactpersonname,
+      //      Vendorregistrationno,
+      //      Contactemail,
+      //      Claimcategory,
+      //      Sourcechannel,
+      //      Claimtype,
+      //      Urgency,
+      //      Referencetype,
+      //      Referenceid,
+      //      Leasenumber,
+      //      Projectid,
+      //      Projectname,
+      //      Claimreferenceno,
+      //      Region,
+      //      City,
+      //      Claimsubject,
+      //      Incidentdate,
+      //      Requestedpaymentdate,
+      //      Detaileddescription,
+      //      Claimamount,
+      //
+      //      @UI.hidden: true
+      //      _Status.Description as StatusDescription
 
 
 }

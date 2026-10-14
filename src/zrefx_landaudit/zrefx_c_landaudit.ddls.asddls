@@ -25,5 +25,24 @@ define root view entity ZREFX_C_LANDAUDIT
       ApprovedDate,
       LastChangedAt,
       LocalLAstChangedAt,
-      _Attachments : redirected to composition child ZREFX_C_LAND_ATT
+
+
+      DivisionId,
+      LandauditEmail,
+      Landauditname_En,
+      Landauditname_Ar,
+      RequesterEmail,
+      Requestername_En,
+      Requestername_Ar,
+      ReviewerEmail,
+      Reviewername_Ar,
+      Reviewername_En,
+      Focal_Email,
+      FocalName_ar,
+      Focalname_En,
+
+      _Land        : redirected to composition child ZREFX_C_LAND,
+      _Attachments : redirected to composition child ZREFX_C_LAND_ATT,
+      _Workflow    : redirected to composition child ZREFX_C_LAND_WF
+
 }

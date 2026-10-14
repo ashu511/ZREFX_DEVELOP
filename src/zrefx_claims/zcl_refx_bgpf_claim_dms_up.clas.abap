@@ -54,9 +54,11 @@ CLASS ZCL_REFX_BGPF_CLAIM_DMS_UP IMPLEMENTATION.
       RECEIVING
         ro_client = lo_cmis_client.
 
-    SELECT SINGLE config_value FROM zrefx_btp_config
-      WHERE object_id = 'repository_id'
-      INTO @lv_repo_id.
+*    SELECT SINGLE config_value FROM zrefx_btp_config
+*      WHERE object_id = 'repository_id'
+*      INTO @lv_repo_id.
+
+ lv_repo_id = zcl_refx_claim_config=>get_instance( )->get_dms_repository_id( ).
 
     lo_cmis_client->get_repository_info(
       EXPORTING iv_repository_id   = lv_repo_id

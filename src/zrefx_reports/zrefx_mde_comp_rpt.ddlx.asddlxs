@@ -1,15 +1,15 @@
+
 @Metadata.layer: #CORE
 @UI: {
   headerInfo: {
     typeName: 'Complaint Workflow Track',
     typeNamePlural: 'Complaint Workflow Tracks',
-    title: { type: #STANDARD, value: 'ComplaintId' },
-    description: { value: 'Subject' }
+    title: { type: #STANDARD, value: 'ComplaintId' }
   }
 }
 @Search.searchable: true
 
-annotate view ZREFX_C_COMP_RPT with
+annotate view ZREFX_C_COMP_RPT  with
 {
   /* --------------------------------------------------------------------
      FACETS DEFINITION (Tabs & Groups)
@@ -133,10 +133,10 @@ annotate view ZREFX_C_COMP_RPT with
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
   Status;
 
-  @EndUserText.label: 'Category'
-  @UI.lineItem: [{ position: 40, importance: #MEDIUM }]
-  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 40 }]
-  Complaintcategory;
+  //  @EndUserText.label: 'Category'
+  //  @UI.lineItem: [{ position: 40, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpGeneralData', position: 40 }]
+  //  Complaintcategory;
 
   @EndUserText.label: 'Type'
   @UI.lineItem: [{ position: 50, importance: #MEDIUM }]
@@ -207,16 +207,17 @@ annotate view ZREFX_C_COMP_RPT with
   @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 40 }]
   Contactpersonname;
 
+  @EndUserText.quickInfo: 'Enter Contact person Mobile Number'
   @EndUserText.label: 'Contact Mobile'
-
   @UI.lineItem: [{ position: 93, importance: #MEDIUM }]
   @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 50 }]
   @Search.defaultSearchElement: true
   @Search.fuzzinessThreshold: 0.8
   Contactmobile;
 
-  @EndUserText.label: 'Contact Email'
+
   @UI.lineItem: [{ position: 94, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 60 }]
   @Search.defaultSearchElement: true
   @Search.fuzzinessThreshold: 0.8
   Contactemail;
@@ -229,11 +230,12 @@ annotate view ZREFX_C_COMP_RPT with
   @UI.lineItem: [{ position: 95, importance: #MEDIUM }]
   @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 80 }]
   CrNumber;
+  
 
   @EndUserText.label: 'National ID'
   @UI.lineItem: [{ position: 96, importance: #MEDIUM }]
   @UI.selectionField: [{ position: 40 }]
-
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 90 }]
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_COMP_NID_VH', element: 'national_id' } }]
   NationalId;
 
@@ -244,8 +246,7 @@ annotate view ZREFX_C_COMP_RPT with
   Region;
 
   @EndUserText.label: 'City'
-
-  @UI.lineItem: [{ position: 100, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 20 }]
   @UI.selectionField: [{ position: 50 }]
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
   City;
@@ -259,11 +260,53 @@ annotate view ZREFX_C_COMP_RPT with
   @UI.lineItem: [{ position: 99, importance: #MEDIUM }]
   @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 40 }]
   Maindivdescription;
+  
+  @EndUserText.label: 'POA'
+  @UI.lineItem: [{ position: 100, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 50 }]
 
+  
+  Poa;
 
+  // --- Workflow Fields ---
 
+  //  @EndUserText.label: 'Workflow Instance ID'
+  //  @UI.lineItem: [{ position: 100, importance: #MEDIUM }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 10 }]
+  //  WfInstanceId;
 
+  //  @EndUserText.label: 'Step Count'
+  //  @UI.lineItem: [{ position: 110, importance: #HIGH }]
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 20 }]
+  //  Stepcount;
 
+  //  @EndUserText.label: 'Approval Step'
+  //  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 30 }]
+  //  Approvalstep;
+
+  @EndUserText.label: 'Current Status'
+  @UI.lineItem: [{ position: 120, importance: #HIGH }]
+  CurrentStatus;
+
+  @EndUserText.label: 'Approval Step Description'
+  @UI.lineItem: [{ position: 130, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfGeneral', position: 20 }]
+  Approvalstepdesc;
+
+  @EndUserText.label: 'Current Owner'
+  @UI.lineItem: [{ position: 140, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 30 }]
+  CurrentOwner;
+
+  @EndUserText.label: 'Approver Email'
+  @UI.lineItem: [{ position: 150, importance: #HIGH }]
+  @UI.fieldGroup: [{ qualifier: 'GrpWfApproval', position: 40 }]
+  ApproverEmail;
+
+  @EndUserText.label: 'Comments'
+  @UI.lineItem: [{ position: 160, importance: #HIGH }]
+
+  Comments;
 
 
 }

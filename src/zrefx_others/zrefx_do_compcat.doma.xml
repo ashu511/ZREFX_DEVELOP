@@ -18,35 +18,35 @@
      <VALPOS>0001</VALPOS>
      <DDLANGUAGE>E</DDLANGUAGE>
      <DOMVALUE_L>10</DOMVALUE_L>
-     <DDTEXT>Delay in compensation payment</DDTEXT>
+     <DDTEXT>Inquiry about a transaction</DDTEXT>
     </DD07V>
     <DD07V>
      <DOMNAME>ZREFX_DO_COMPCAT</DOMNAME>
      <VALPOS>0002</VALPOS>
      <DDLANGUAGE>E</DDLANGUAGE>
      <DOMVALUE_L>20</DOMVALUE_L>
-     <DDTEXT>Objection to the estimated amount</DDTEXT>
+     <DDTEXT>Contacting an official</DDTEXT>
     </DD07V>
     <DD07V>
      <DOMNAME>ZREFX_DO_COMPCAT</DOMNAME>
      <VALPOS>0003</VALPOS>
      <DDLANGUAGE>E</DDLANGUAGE>
      <DOMVALUE_L>30</DOMVALUE_L>
-     <DDTEXT>Objection to the right to compensation</DDTEXT>
+     <DDTEXT>Compensation</DDTEXT>
     </DD07V>
     <DD07V>
      <DOMNAME>ZREFX_DO_COMPCAT</DOMNAME>
      <VALPOS>0004</VALPOS>
      <DDLANGUAGE>E</DDLANGUAGE>
      <DOMVALUE_L>40</DOMVALUE_L>
-     <DDTEXT>Claim for payment of fees</DDTEXT>
+     <DDTEXT>Eminent</DDTEXT>
     </DD07V>
     <DD07V>
      <DOMNAME>ZREFX_DO_COMPCAT</DOMNAME>
      <VALPOS>0005</VALPOS>
      <DDLANGUAGE>E</DDLANGUAGE>
      <DOMVALUE_L>50</DOMVALUE_L>
-     <DDTEXT>Objection to a procedure taken by the company</DDTEXT>
+     <DDTEXT>Financial Claim</DDTEXT>
     </DD07V>
     <DD07V>
      <DOMNAME>ZREFX_DO_COMPCAT</DOMNAME>

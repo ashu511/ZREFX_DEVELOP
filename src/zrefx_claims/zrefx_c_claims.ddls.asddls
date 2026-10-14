@@ -35,6 +35,7 @@ define root view entity ZREFX_C_CLAIMS
       // ---------------------------      
       Vendorid,
       Vendorname,
+      Vendoraddress,
       Vendorcompanyname,
       Contactpersonname,
       Contactmobile,

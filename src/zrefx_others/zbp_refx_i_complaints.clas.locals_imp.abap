@@ -5,7 +5,7 @@ CLASS lhc_workflowinfo DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS updateParentStatus FOR DETERMINE ON MODIFY
       IMPORTING keys FOR WorkflowInfo~updateParentStatus.
     METHODS calculateStepNumber FOR DETERMINE ON MODIFY
-      keys FOR WorkflowInfo~calculateStepNumber.
+       keys FOR WorkflowInfo~calculateStepNumber.
 
 ENDCLASS.
 
@@ -57,7 +57,7 @@ CLASS lhc_workflowinfo IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD calculateStepNumber.
-   " 1. Read keys of target workflow entities
+    " 1. Read keys of target workflow entities
     READ ENTITIES OF zrefx_i_complaints IN LOCAL MODE
       ENTITY WorkflowInfo
         FIELDS ( ComplaintId StepCount )
@@ -572,15 +572,24 @@ CLASS lsc_zrefx_i_complaints IMPLEMENTATION.
                               sourcechannel        = ls_complaint-Sourcechannel
                               status               = ls_complaint-Status
                               submittedon          = ls_complaint-Createddate
-                              complainant          = ls_complaint-Vendorname
+                              complainant          = COND #( WHEN ls_complaint-Vendorname IS NOT INITIAL
+                                                             THEN ls_complaint-Vendorname
+                                                             ELSE ls_complaint-Contactpersonname )
                               requestorowner       = ''  " Map to actual field if available
                               maindvmorgunit       = ls_complaint-MainDivision
                               isgovernmentinvolved = abap_false
                               requireslegal        = abap_false
                               vendoremail          = ls_complaint-Contactemail
-                              vendorname_en        = ls_complaint-Vendorname
-                              vendorname_ar        = ls_complaint-Vendorname
-                              submittedby          = CONV string( ls_complaint-requestoremail ) "lv_user_name
+                              vendorname_en        = COND #( WHEN ls_complaint-Vendorname IS NOT INITIAL
+                                                             THEN ls_complaint-Vendorname
+                                                             ELSE ls_complaint-Contactpersonname )
+                              vendorname_ar        = COND #( WHEN ls_complaint-Vendorname IS NOT INITIAL
+                                                             THEN ls_complaint-Vendorname
+                                                             ELSE ls_complaint-Contactpersonname )
+*                              submittedby          = CONV string( ls_complaint-requestoremail ) "lv_user_name
+                              submittedby          = COND string( WHEN ls_complaint-requestoremail IS NOT INITIAL
+                                                                  THEN CONV string( ls_complaint-requestoremail )
+                                                                  ELSE CONV string( ls_complaint-Contactemail ) )
                               complaintype         = ls_complaint-Complainttype
                           ).
 
@@ -630,15 +639,24 @@ CLASS lsc_zrefx_i_complaints IMPLEMENTATION.
                   sourcechannel        = ls_full-Sourcechannel
                   status               = ls_full-Status
                   submittedon          = ls_full-Createddate
-                  complainant          = ls_full-Vendorname
+                  complainant          = COND #( WHEN ls_complaint-Vendorname IS NOT INITIAL
+                                                             THEN ls_complaint-Vendorname
+                                                             ELSE ls_complaint-Contactpersonname )
                   requestorowner       = ''  " Map to actual field if available
                   maindvmorgunit       = ls_full-MainDivision
                   isgovernmentinvolved = abap_false
                   requireslegal        = abap_false
                   vendoremail          = ls_full-Contactemail
-                  vendorname_en        = ls_full-Vendorname
-                  vendorname_ar        = ls_full-Vendorname
-                  submittedby          = CONV string( ls_full-requestoremail ) "lv_user_name
+                  vendorname_en        = COND #( WHEN ls_complaint-Vendorname IS NOT INITIAL
+                                                             THEN ls_complaint-Vendorname
+                                                             ELSE ls_complaint-Contactpersonname )
+                  vendorname_ar        = COND #( WHEN ls_complaint-Vendorname IS NOT INITIAL
+                                                             THEN ls_complaint-Vendorname
+                                                             ELSE ls_complaint-Contactpersonname )
+*                  submittedby          = CONV string( ls_full-requestoremail ) "lv_user_name
+                  submittedby          = COND string( WHEN ls_complaint-requestoremail IS NOT INITIAL
+                                                                  THEN CONV string( ls_complaint-requestoremail )
+                                                                  ELSE CONV string( ls_complaint-Contactemail ) )
                   complaintype         = ls_full-Complainttype
                 ).
                 lo_process = cl_bgmc_process_factory=>get_default( )->create( ).

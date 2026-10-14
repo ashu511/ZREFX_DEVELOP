@@ -8,9 +8,28 @@ define behavior for ZREFX_C_LANDAUDIT alias LandAudit
   use delete;
 
   use association _Attachments { create; }
+  use association _Workflow { create; }
+  use association _Land { create; }
 }
 
 define behavior for ZREFX_C_LAND_ATT alias LandAttachment
+{
+  use update;
+  use delete;
+  use action download;
+
+  use association _LandAudit;
+}
+
+define behavior for ZREFX_C_LAND_WF alias LandWorkflow
+{
+  use update;
+  use delete;
+
+  use association _LandAudit;
+}
+
+define behavior for ZREFX_C_LAND alias Land
 {
   use update;
   use delete;

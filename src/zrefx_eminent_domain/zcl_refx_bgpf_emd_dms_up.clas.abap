@@ -6,6 +6,7 @@ CLASS zcl_refx_bgpf_emd_dms_up DEFINITION
   PUBLIC SECTION.
 
     TYPES: BEGIN OF ty_context,
+             entity_type  TYPE c LENGTH 3,       " 'REQ' or 'TSK'
              requestid    TYPE string,
              attachmentid TYPE sysuuid_x16,
              content      TYPE xstring,
@@ -48,7 +49,7 @@ CLASS zcl_refx_bgpf_emd_dms_up IMPLEMENTATION.
         ro_client = lo_cmis_client.
 
     " HARDCODED FOR NOW - Replace with Config table later
-    lv_repo_id = 'YOUR_DMS_REPOSITORY_ID'.
+    lv_repo_id = '2c263705-b35e-47c2-82b2-cfeb4c6345c2'.
 
     lo_cmis_client->get_repository_info(
       EXPORTING iv_repository_id   = lv_repo_id
@@ -134,15 +135,30 @@ CLASS zcl_refx_bgpf_emd_dms_up IMPLEMENTATION.
           <ls_ctx>-documentid = VALUE #( ls_new_doc-properties-properties[ id = cl_cmis_property_ids=>object_id ]-value[ 1 ]-string_value OPTIONAL ).
 
           IF <ls_ctx>-documentid IS NOT INITIAL.
-            " We must add an Action (updateDmsId) to the Behavior Definition to handle this!
-            MODIFY ENTITIES OF zrefx_i_emd_req
-              ENTITY Attachments
-                EXECUTE updateDmsId
-                FROM VALUE #( ( RequestId    = <ls_ctx>-requestid
-                                AttachmentId = <ls_ctx>-attachmentid
-                                %param       = VALUE #( documentid = <ls_ctx>-documentid ) ) )
-              REPORTED DATA(lt_reported_req)
-              FAILED DATA(lt_failed_req).
+            " ROUTE EML CALL BASED ON ENTITY TYPE
+            CASE <ls_ctx>-entity_type.
+              WHEN 'REQ'. " Main Request Attachments
+                " We must add an Action (updateDmsId) to the Behavior Definition to handle this!
+                MODIFY ENTITIES OF zrefx_i_emd_req
+                  ENTITY Attachments
+                    EXECUTE updateDmsId
+                    FROM VALUE #( ( RequestId    = <ls_ctx>-requestid
+                                    AttachmentId = <ls_ctx>-attachmentid
+                                    %param       = VALUE #( documentid = <ls_ctx>-documentid ) ) )
+                  REPORTED DATA(lt_reported_req)
+                  FAILED DATA(lt_failed_req).
+
+              WHEN 'TSK'. " Task UI Attachments
+                MODIFY ENTITIES OF zrefx_i_emd_req
+                  ENTITY TaskAttachments
+                    EXECUTE updateDmsId
+                    FROM VALUE #( ( RequestId    = <ls_ctx>-requestid
+                                    AttachmentId = <ls_ctx>-attachmentid
+                                    %param       = VALUE #( documentid = <ls_ctx>-documentid ) ) )
+                  REPORTED DATA(lt_reported_tsk)
+                  FAILED DATA(lt_failed_tsk).
+            ENDCASE.
+
           ENDIF.
         CATCH cx_cmis_root.
           CONTINUE.

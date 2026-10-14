@@ -1,0 +1,5 @@
+@MappingRole: true
+define role ZC_EminentDomainConfig {
+  grant select on ZC_EminentDomainConfig
+  where INHERITING CONDITIONS FROM ENTITY ZI_EminentDomainConfig;
+}

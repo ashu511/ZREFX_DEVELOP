@@ -213,6 +213,8 @@ annotate view ZREFX_C_CLAIMS_WF_TRACK_REPORT with
   @UI.lineItem: [{ position: 95, importance: #MEDIUM }]
   @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 80 }]
   CrNumber;
+  
+ 
 
   @EndUserText.label: 'National ID'
   @UI.lineItem: [{ position: 96, importance: #MEDIUM }]
@@ -322,6 +324,11 @@ annotate view ZREFX_C_CLAIMS_WF_TRACK_REPORT with
   @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 20 }]
   DaysOpen;
 
+   @EndUserText.label: 'POA Number'
+  @UI.lineItem: [{ position: 190, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 190 }]
+  Poa;
+  
   @EndUserText.label: 'Submission From Date'
   @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 30 }]
   SubmissionFromDate;
@@ -329,4 +336,5 @@ annotate view ZREFX_C_CLAIMS_WF_TRACK_REPORT with
   @EndUserText.label: 'Submission To Date'
   @UI.fieldGroup: [{ qualifier: 'GrpWfSla', position: 40 }]
   SubmissionToDate;
+  
 }

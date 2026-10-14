@@ -7,7 +7,6 @@ define view entity ZREFX_C_LAND_ATT
 {
   key LandAuditId,
   key AttachmentId,
-
       Dmsid,
       Documenttype,
       Documentname,

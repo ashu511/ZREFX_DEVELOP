@@ -65,6 +65,26 @@ CLASS lhc_ZREFX_I_COMPENSATION IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD setInitialDate.
+      " Read the keys of the instances being created
+    READ ENTITIES OF zrefx_i_compensation IN LOCAL MODE
+      ENTITY zrefx_i_compensation
+      FIELDS ( Createddate ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_compen_date).
+
+    " Filter out records that already have a date
+    DELETE lt_compen_date WHERE Createddate IS NOT INITIAL.
+    CHECK lt_compen_date IS NOT INITIAL.
+
+    " Update the entities with the current system date
+    MODIFY ENTITIES OF zrefx_i_compensation IN LOCAL MODE
+      ENTITY zrefx_i_compensation
+*      UPDATE FIELDS ( Createddate Consentdate  )
+      UPDATE FIELDS ( Createddate )
+      WITH VALUE #( FOR travel IN lt_compen_date (
+          %tky      = travel-%tky
+          Createddate = cl_abap_context_info=>get_system_date( )
+*          Consentdate = cl_abap_context_info=>get_system_date( )
+      ) ).
   ENDMETHOD.
 
 ENDCLASS.

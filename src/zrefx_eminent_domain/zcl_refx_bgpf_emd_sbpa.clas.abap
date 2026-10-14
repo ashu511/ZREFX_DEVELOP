@@ -38,11 +38,11 @@ CLASS zcl_refx_bgpf_emd_sbpa IMPLEMENTATION.
   METHOD if_bgmc_op_single~execute.
 
     " HARDCODED FOR NOW - Replace with Config table later
-    DATA(lv_btp_dest)  = CONV string( 'YOUR_BTP_DESTINATION' ).
-    DATA(lv_wf_def)    = 'YOUR_WF_DEFINITION_ID'.
-    DATA(lv_api_key)   = CONV string( 'YOUR_API_KEY' ).
-    DATA(lv_env_id)    = 'YOUR_ENVIRONMENT_ID'.
-    DATA(lv_inbox_url) = 'YOUR_INBOX_URL'.
+    DATA(lv_btp_dest)  = CONV string( 'sap_process_automation_service' ).
+    DATA(lv_wf_def)    = 'sa30.sec-rs-dev-6durkmdm.re02eminentdomainprocess.rightOfWayProcess'.
+    DATA(lv_api_key)   = CONV string( 'oTFgNqAySUztqItT91etTzdvUEVGGvV6' ).
+    DATA(lv_env_id)    = 'realestate'.
+    DATA(lv_inbox_url) = 'https://sec-rs-dev-6durkmdm.launchpad.cfapps.sa30.hana.ondemand.com/site/realestate#WorkflowTask-DisplayMyInbox'.
 
     gs_context-inbox_url = lv_inbox_url.
 
@@ -56,7 +56,7 @@ CLASS zcl_refx_bgpf_emd_sbpa IMPLEMENTATION.
       compress      = abap_true
       pretty_name   = /ui2/cl_json=>pretty_mode-camel_case
       name_mappings = VALUE /ui2/cl_json=>name_mappings(
-                        ( abap = 'EMD_ID'    json = 'emd_id' )
+                        ( abap = 'EMD_ID'    json = 'emdId' )
                         ( abap = 'INBOX_URL' json = 'INBOXURL' )
                       )
     ).

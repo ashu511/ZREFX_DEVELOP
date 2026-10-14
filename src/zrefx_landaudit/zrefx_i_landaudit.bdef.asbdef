@@ -8,29 +8,76 @@ etag master LastChangedAt
 late numbering
 with additional save
 {
-  create;
+  create ( authorization : global );
   update;
   delete;
 
   field ( readonly ) LandAuditId;
-
+  association _Land { create; }
   association _Attachments { create; }
+  association _Workflow { create; }
 
   mapping for zrefx_land_audit
-  {
-    LandAuditId = land_audit_id;
-    Rebdprno    = rebdprno;
-    Bukrs       = bukrs;
-    Rebdbeno    = rebdbeno;
-    AuditDate   = audit_date;
-    Requester   = requester;
-    Approver    = approver;
-    Status      = status;
-    RequestDate = request_date;
-    ApprovedDate = approved_date;
-    LastChangedAt = lastchangedat;
-    LocalLAstChangedAt = locallastchangedat;
-  }
+    {
+      LandAuditId        = land_audit_id;
+      Rebdprno           = rebdprno;
+      Bukrs              = bukrs;
+      Rebdbeno           = rebdbeno;
+      AuditDate          = audit_date;
+      Requester          = requester;
+      Approver           = approver;
+      Status             = status;
+      RequestDate        = request_date;
+      ApprovedDate       = approved_date;
+      LastChangedAt      = lastchangedat;
+      LocalLAstChangedAt = locallastchangedat;
+      DivisionId         = divisionid;
+      LandauditEmail     = landauditemail;
+      Landauditname_En   = landauditnameen;
+      Landauditname_Ar   = landauditnamear;
+      RequesterEmail     = requesteremail;
+      Requestername_En   = requesternameen;
+      Requestername_Ar   = requesternamear;
+      ReviewerEmail      = revieweremail;
+      Reviewername_Ar    = reviewernamear;
+      Reviewername_En    = reviewernameen;
+      Focal_Email        = focalemail;
+      FocalName_ar       = focalnamear;
+      Focalname_En       = focalnameen;
+    }
+}
+
+define behavior for ZREFX_I_LAND alias Land
+persistent table zrefx_land
+lock dependent by _LandAudit
+authorization dependent by _LandAudit
+etag master LastChangedAt
+late numbering
+with additional save
+{
+  update;
+  delete;
+
+  field ( readonly ) LandId;
+  field ( readonly ) LandAuditId;
+
+  association _LandAudit;
+  mapping for zrefx_land
+    {
+      LandAuditId        = land_audit_id;
+      LandId             = land_id;
+      Landno             = Landno;
+      Bukrs              = bukrs;
+      Rebdbeno           = rebdbeno;
+      AuditDate          = audit_date;
+      Requester          = requester;
+      Approver           = approver;
+      Status             = status;
+      RequestDate        = request_date;
+      ApprovedDate       = approved_date;
+      LastChangedAt      = lastchangedat;
+      LocalLAstChangedAt = locallastchangedat;
+    }
 }
 
 define behavior for ZREFX_I_LAND_ATT alias LandAttachment
@@ -48,23 +95,62 @@ with additional save
   field ( readonly ) LandAuditId;
 
   association _LandAudit;
+  action updateDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
+
+  static action download
+    parameter ZREFX_A_DMS_COM_DOW_IN
+    result [1] ZREFX_A_DMS_COM_DOW_OUT;
+
 
   mapping for zrefx_land_att
-  {
-    LandAuditId  = land_audit_id;
-    AttachmentId = attachment_id;
-    Dmsid        = dmsid;
-    Documenttype = documenttype;
-    Documentname = documentname;
-    Category     = category;
-    Filename     = filename;
-    Mediatype    = mediatype;
-    Mimetype     = mimetype;
-    Content      = content;
-    Notes        = notes;
-    CreatedBy    = created_by;
-    CreatedAt    = created_at;
-        LastChangedAt = lastchangedat;
-    LocalLAstChangedAt = locallastchangedat;
-  }
+    {
+      LandAuditId        = land_audit_id;
+      AttachmentId       = attachment_id;
+      Dmsid              = dmsid;
+      Documenttype       = documenttype;
+      Documentname       = documentname;
+      Category           = category;
+      Filename           = filename;
+      Mediatype          = mediatype;
+      Mimetype           = mimetype;
+      Content            = content;
+      Notes              = notes;
+      CreatedBy          = created_by;
+      CreatedAt          = created_at;
+      LastChangedAt      = lastchangedat;
+      LocalLAstChangedAt = locallastchangedat;
+    }
+}
+
+define behavior for ZREFX_I_LAND_WF alias LNDWorkflowInfo
+persistent table zrefx_wf_lnd
+lock dependent by _LandAudit
+authorization dependent by _LandAudit
+late numbering
+with additional save
+{
+  update;
+  delete;
+  field ( readonly ) LogUuid, LandAuditId;
+  association _LandAudit;
+  //  determination updateParentStatus on modify { create; }
+  //  determination calculateStepNumber on modify { create; }
+  //  determination updateStepCount on modify { update; }
+  mapping for zrefx_wf_lnd
+    {
+      LandAuditId       = land_audit_id;
+      LogUuid           = log_uuid;
+      WfInstanceId      = wf_instance_id;
+      StepCount         = stepcount;
+      Approvalstep      = approvalstep;
+      Approvalstepdesc  = approvalstepdesc;
+      ApproverEmail     = approver_email;
+      CurrentStatus     = current_status;
+      CurrentOwner      = current_owner;
+      Currentownerdesig = currentownerdesig;
+      OrganizationField = organization_field;
+      Comments          = comments;
+      SubmissionDate    = submissiondate;
+      DecisionOutcome   = decision_outcome;
+    }
 }

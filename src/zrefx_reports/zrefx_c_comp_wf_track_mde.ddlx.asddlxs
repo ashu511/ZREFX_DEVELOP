@@ -230,6 +230,7 @@ annotate view ZREFX_C_COMP_WF_TRACK with
   @UI.lineItem: [{ position: 95, importance: #MEDIUM }]
   @UI.fieldGroup: [{ qualifier: 'GrpVendorData', position: 80 }]
   CrNumber;
+  
 
   @EndUserText.label: 'National ID'
   @UI.lineItem: [{ position: 96, importance: #MEDIUM }]
@@ -259,6 +260,13 @@ annotate view ZREFX_C_COMP_WF_TRACK with
   @UI.lineItem: [{ position: 99, importance: #MEDIUM }]
   @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 40 }]
   Maindivdescription;
+  
+  @EndUserText.label: 'POA'
+  @UI.lineItem: [{ position: 100, importance: #MEDIUM }]
+  @UI.fieldGroup: [{ qualifier: 'GrpLocationData', position: 50 }]
+
+  
+  Poa;
 
   // --- Workflow Fields ---
 

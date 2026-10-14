@@ -1,3 +1,44 @@
+CLASS lhc_taskattachments DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
+      REQUEST requested_authorizations FOR TaskAttachments RESULT result.
+
+    METHODS updateDmsId FOR MODIFY
+       keys FOR ACTION TaskAttachments~updateDmsId RESULT result.
+
+ENDCLASS.
+
+CLASS lhc_taskattachments IMPLEMENTATION.
+
+  METHOD get_global_authorizations.
+  ENDMETHOD.
+
+  METHOD updateDmsId.
+
+    DATA lv_empty_content TYPE xstring.
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<lfs_key>).
+      MODIFY ENTITIES OF zrefx_i_emd_req IN LOCAL MODE
+        ENTITY TaskAttachments
+        UPDATE FIELDS ( DmsId Content )
+        WITH VALUE #( ( RequestId    = <lfs_key>-RequestId
+                        AttachmentId = <lfs_key>-AttachmentId
+                        DmsId        = <lfs_key>-%param-documentid
+                        Content      = lv_empty_content ) ).
+    ENDLOOP.
+
+    READ ENTITIES OF zrefx_i_emd_req IN LOCAL MODE
+      ENTITY TaskAttachments ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_attachments).
+
+    result = VALUE #( FOR att IN lt_attachments ( %tky = att-%tky %param = att ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.
+
 CLASS lhc_attachments DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
   PRIVATE SECTION.
@@ -7,6 +48,9 @@ CLASS lhc_attachments DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS updateDmsId FOR MODIFY
        keys FOR ACTION Attachments~updateDmsId RESULT result.
+
+    METHODS download FOR MODIFY
+       keys FOR ACTION Attachments~download RESULT result.
 
 ENDCLASS.
 
@@ -39,6 +83,69 @@ CLASS lhc_attachments IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD download.
+
+    " Initialize the standard BTP CMIS Client
+    DATA(lo_cmis_client) = cl_cmis_client_factory2=>get_instance( ).
+
+    DATA: lv_repo_id    TYPE string,
+          lv_documentid TYPE string.
+
+    " Fetch the Repository ID from your newly built Config Table
+    lv_repo_id = zcl_refx_gl_config=>get_instance( )->get_dms_repository_id( ).
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+
+      lv_documentid = <ls_key>-%param-documentid.
+
+      " Skip if no document ID was provided by the UI5 payload
+      IF lv_documentid IS INITIAL.
+        CONTINUE.
+      ENDIF.
+
+      TRY.
+          " 1. Attempt the download stream from BTP DMS
+          CALL METHOD lo_cmis_client->get_content_stream
+            EXPORTING
+              iv_repository_id = lv_repo_id
+              iv_object_id     = lv_documentid
+            IMPORTING
+              es_content       = DATA(lv_content).
+
+          " 2. Pass the xstring (binary stream) back to the UI5 front-end
+          APPEND VALUE #(
+           %cid   = <ls_key>-%cid
+           %param = VALUE #( content = lv_content-stream )
+           ) TO result.
+
+          " --- ERROR HANDLING ---
+        CATCH cx_cmis_object_not_found.
+          " Document might have been deleted directly in BTP
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %fail-cause = if_abap_behv=>cause-not_found ) TO failed-attachments.
+
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %msg = new_message_with_text(
+                                   text     = 'Document not found or already deleted in DMS.'
+                                   severity = if_abap_behv_message=>severity-error )
+                        ) TO reported-attachments.
+
+        CATCH cx_cmis_root INTO DATA(lx_cmis).
+          " Network timeout or configuration failure
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %fail-cause = if_abap_behv=>cause-not_found ) TO failed-attachments.
+
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %msg = new_message_with_text(
+                                   text     = 'Failed to download document from DMS.'
+                                   severity = if_abap_behv_message=>severity-error )
+                        ) TO reported-attachments.
+      ENDTRY.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
 ENDCLASS.
 
 CLASS lhc_EmdRequest DEFINITION INHERITING FROM cl_abap_behavior_handler.
@@ -47,11 +154,36 @@ CLASS lhc_EmdRequest DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       REQUEST requested_authorizations FOR EmdRequest RESULT result.
 
+    METHODS setInitialValues FOR DETERMINE ON MODIFY
+       keys FOR EmdRequest~setInitialValues.
+
 ENDCLASS.
 
 CLASS lhc_EmdRequest IMPLEMENTATION.
 
   METHOD get_global_authorizations.
+  ENDMETHOD.
+
+  METHOD setInitialValues.
+
+    DATA lt_update TYPE TABLE FOR UPDATE zrefx_i_emd_req\\EmdRequest.
+
+    " Get current system date safely in ABAP Cloud / RAP
+    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
+
+    LOOP AT keys INTO DATA(ls_key).
+      APPEND VALUE #( %tky                 = ls_key-%tky
+                      RequestDate          = lv_today
+                      %control-RequestDate = if_abap_behv=>mk-on ) TO lt_update.
+    ENDLOOP.
+
+    " Update the Transactional buffer
+    IF lt_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zrefx_i_emd_req IN LOCAL MODE
+        ENTITY EmdRequest
+        UPDATE FROM lt_update.
+    ENDIF.
+
   ENDMETHOD.
 
 ENDCLASS.
@@ -279,6 +411,62 @@ CLASS lsc_ZREFX_I_EMD_REQ IMPLEMENTATION.
 
     ENDLOOP.
 
+    " =====================================================================
+    " 4. CHILD: Land Details
+    " =====================================================================
+    LOOP AT mapped-landdetails ASSIGNING FIELD-SYMBOL(<lfs_land>).
+      IF <lfs_land>-LandId IS INITIAL.
+        TRY.
+            <lfs_land>-LandId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+            CONTINUE.
+        ENDTRY.
+        <lfs_land>-RequestId = <lfs_land>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 5. CHILD: Site Visits
+    " =====================================================================
+    LOOP AT mapped-sitevisits ASSIGNING FIELD-SYMBOL(<lfs_sv>).
+      IF <lfs_sv>-SiteId IS INITIAL.
+        TRY.
+            <lfs_sv>-SiteId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+            CONTINUE.
+        ENDTRY.
+        <lfs_sv>-RequestId = <lfs_sv>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 6. CHILD: Committee Members
+    " =====================================================================
+    LOOP AT mapped-committeemembers ASSIGNING FIELD-SYMBOL(<lfs_cmtee>).
+      IF <lfs_cmtee>-ParticipantId IS INITIAL.
+        TRY.
+            <lfs_cmtee>-ParticipantId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+            CONTINUE.
+        ENDTRY.
+        <lfs_cmtee>-RequestId = <lfs_cmtee>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 7. CHILD: Task Attachments
+    " =====================================================================
+    LOOP AT mapped-taskattachments ASSIGNING FIELD-SYMBOL(<lfs_tskatt>).
+      IF <lfs_tskatt>-AttachmentId IS INITIAL.
+        TRY.
+            <lfs_tskatt>-AttachmentId = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error.
+            CONTINUE.
+        ENDTRY.
+        <lfs_tskatt>-RequestId = <lfs_tskatt>-%tmp-RequestId.
+      ENDIF.
+    ENDLOOP.
+
   ENDMETHOD.
 
   METHOD save_modified.
@@ -333,7 +521,8 @@ CLASS lsc_ZREFX_I_EMD_REQ IMPLEMENTATION.
 
       LOOP AT lt_attachments_to_upload INTO DATA(ls_att).
         IF ls_att-Content IS NOT INITIAL.
-          APPEND VALUE #( requestid    = ls_att-RequestId
+          APPEND VALUE #( entity_type  = 'REQ'
+                          requestid    = ls_att-RequestId
                           attachmentid = ls_att-AttachmentId
                           content      = ls_att-Content
                           filename     = ls_att-Filename
@@ -399,7 +588,8 @@ CLASS lsc_ZREFX_I_EMD_REQ IMPLEMENTATION.
           CONTINUE.
         ENDIF.
 
-        APPEND VALUE #( requestid    = <lfs_req_att>-RequestId
+        APPEND VALUE #( entity_type  = 'REQ'
+                        requestid    = <lfs_req_att>-RequestId
                         attachmentid = <lfs_req_att>-AttachmentId
                         content      = <lfs_req_att>-Content
                         filename     = <lfs_req_att>-Filename
@@ -408,7 +598,26 @@ CLASS lsc_ZREFX_I_EMD_REQ IMPLEMENTATION.
     ENDIF.
 
     " =====================================================================
-    " 6. EXECUTE UNIFIED BGPF BACKGROUND UPLOAD
+    " 6. QUEUE TASK ATTACHMENTS (NDA, Announcements from Task UI)
+    " =====================================================================
+    IF create-taskattachments IS NOT INITIAL.
+      LOOP AT create-taskattachments ASSIGNING FIELD-SYMBOL(<lfs_tsk_att>).
+        IF <lfs_tsk_att>-Content IS INITIAL.
+          CONTINUE.
+        ENDIF.
+
+        " Set entity_type to 'TSK' so BgPF updates the correct table
+        APPEND VALUE #( entity_type  = 'TSK'
+                        requestid    = <lfs_tsk_att>-RequestId
+                        attachmentid = <lfs_tsk_att>-AttachmentId
+                        content      = <lfs_tsk_att>-Content
+                        filename     = <lfs_tsk_att>-Filename
+                        mimetype     = <lfs_tsk_att>-Mimetype ) TO lt_dms_queue.
+      ENDLOOP.
+    ENDIF.
+
+    " =====================================================================
+    " 7. EXECUTE UNIFIED BGPF BACKGROUND UPLOAD
     " =====================================================================
     IF lt_dms_queue IS NOT INITIAL.
       TRY.

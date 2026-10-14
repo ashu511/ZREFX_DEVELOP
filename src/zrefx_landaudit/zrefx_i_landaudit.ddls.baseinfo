@@ -7,7 +7,9 @@
 ],
 "ASSOCIATED":
 [
-"ZREFX_I_LAND_ATT"
+"ZREFX_I_LAND",
+"ZREFX_I_LAND_ATT",
+"ZREFX_I_LAND_WF"
 ],
 "BASE":
 [],

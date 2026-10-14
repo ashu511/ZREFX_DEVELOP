@@ -1,0 +1,5 @@
+@ObjectModel.leadingEntity.name: 'ZI_LandConfigTable_S'
+define service ZUI_LANDCONFIGTABLE {
+  expose ZI_LANDCONFIGTABLE_S as LandConfigTableAll;
+  expose ZI_LANDCONFIGTABLE as LandConfigTable;
+}

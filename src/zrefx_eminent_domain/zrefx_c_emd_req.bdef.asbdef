@@ -9,13 +9,19 @@ define behavior for ZREFX_C_EMD_REQ alias EmdRequest
 
   use association _Attachments { create; }
   use association _WorkflowInfo { create; }
+
+  use association _LandDetails { create; }
+  use association _SiteVisits { create; }
+  use association _CommitteeMembers { create; }
+  use association _TaskAttachments { create; }
+
 }
 
 define behavior for ZREFX_C_EMD_REQATT alias Attachments
 {
   use update;
   use delete;
-
+  use action download;
   use association _EmdRequest;
 }
 
@@ -25,4 +31,32 @@ define behavior for ZREFX_C_EMD_WF alias WorkflowInfo
   use delete;
 
   use association _EmdRequest;
+}
+
+define behavior for ZREFX_C_EMD_LAND alias LandDetails
+{
+  use update;
+  use delete;
+  use association _Request;
+}
+
+define behavior for ZREFX_C_EMD_SV alias SiteVisits
+{
+  use update;
+  use delete;
+  use association _Request;
+}
+
+define behavior for ZREFX_C_EMD_CMTEE alias CommitteeMembers
+{
+  use update;
+  use delete;
+  use association _Request;
+}
+
+define behavior for ZREFX_C_EMD_TSKATT alias TaskAttachments
+{
+  use update;
+  use delete;
+  use association _Request;
 }

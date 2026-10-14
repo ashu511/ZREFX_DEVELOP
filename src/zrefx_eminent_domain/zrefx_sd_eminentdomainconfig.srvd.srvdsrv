@@ -1,0 +1,5 @@
+@ObjectModel.leadingEntity.name: 'ZC_EminentDomainConfig_S'
+define service ZREFX_SD_EMINENTDOMAINCONFIG {
+  expose ZC_EMINENTDOMAINCONFIG_S as EminentDomainConAll;
+  expose ZC_EMINENTDOMAINCONFIG as EminentDomainConfig;
+}

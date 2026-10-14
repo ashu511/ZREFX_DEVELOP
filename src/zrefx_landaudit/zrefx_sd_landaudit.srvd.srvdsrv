@@ -1,5 +1,7 @@
 @EndUserText.label: 'Service Definition For Land Audit'
 define service ZREFX_SD_LANDAUDIT {
+  expose ZREFX_C_LAND;
   expose ZREFX_C_LANDAUDIT;
   expose ZREFX_C_LAND_ATT;
+  expose ZREFX_C_LAND_WF;
 }

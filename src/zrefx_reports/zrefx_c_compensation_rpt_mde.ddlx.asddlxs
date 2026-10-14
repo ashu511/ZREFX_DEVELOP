@@ -257,6 +257,8 @@ annotate view ZREFX_C_COMPENSATION_RPT with
   @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 120 }]
   CrNumber;
 
+
+  
   @EndUserText.label: 'Financial Impact'
   @UI.lineItem: [{ position: 300 }]
   @UI.fieldGroup: [{ qualifier: 'VendorGroup', position: 130 }]

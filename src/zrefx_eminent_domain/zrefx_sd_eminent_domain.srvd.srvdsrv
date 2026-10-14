@@ -1,9 +1,14 @@
 @EndUserText.label: 'Service Definition for Eminent Domain'
 define service ZREFX_SD_EMINENT_DOMAIN {
-  expose ZREFX_C_EMD_REQ    as EmdRequest;
-  expose ZREFX_C_EMD_REQATT as RequestAttachments;
-  expose ZREFX_C_EMD_WF     as WorkflowInfo;
-  expose ZREFX_I_EMD_TYPE   as EmdTypeF4;
-  expose ZREFX_DOV_CITY     as CityF4;
-  expose ZREFX_DOV_STATUS   as StatusF4;
+  expose ZREFX_C_EMD_REQ     as EmdRequest;
+  expose ZREFX_C_EMD_REQATT  as RequestAttachments;
+  expose ZREFX_C_EMD_WF      as WorkflowInfo;
+  expose ZREFX_C_EMD_LAND    as LandDetails;
+  expose ZREFX_C_EMD_SV      as SiteVisits;
+  expose ZREFX_C_EMD_CMTEE   as CommitteeMembers;
+  expose ZREFX_C_EMD_TSKATT  as TaskAttachments;
+  expose ZREFX_C_EMD_CONFIGS as Configs;
+  expose ZREFX_I_EMD_TYPE    as EmdTypeF4;
+  expose ZREFX_DOV_CITY      as CityF4;
+  expose ZREFX_DOV_STATUS    as StatusF4;
 }

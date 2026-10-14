@@ -3,7 +3,6 @@
 {
 "FROM":
 [
-"ZREFX_DOV_STATUS",
 "ZREFX_I_CLM_RPT"
 ],
 "ASSOCIATED":

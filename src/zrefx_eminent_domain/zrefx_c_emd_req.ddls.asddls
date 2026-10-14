@@ -10,9 +10,11 @@ define root view entity ZREFX_C_EMD_REQ
       Statuscode,
       @ObjectModel.text.element: ['EmdTypeDesc']
       EmdType,
-
+      RequestDate,
       NoSuitableLand,
       ProposalRejected,
+      WbsProjectNo,
+      StageGateProjectNo,
 
       SeReqNo,
       SeReqStatus,
@@ -31,6 +33,29 @@ define root view entity ZREFX_C_EMD_REQ
       ReqOrgCode,
       ReqOrgDesc,
       ProjectName,
+      ProjectNameAr,
+      ProjectStartDate,
+      ProjectEndDate,
+      HijriStartDate,
+      HijriEndDate,
+      PlannedCompletionDate,
+      ActualCompletionDate,
+      ProjectBudgetYear,
+      ProjectApprovalYear,
+
+      @Semantics.amount.currencyCode: 'Currency'
+      EstimatedProjectCost,
+      Currency,
+
+      StationType,
+      CapacityMva,
+      VoltageKv,
+      CableLengthKm,
+      WidthMRequested,
+      LengthMRequested,
+      AreaSqmRequested,
+      Requestpurpose,
+      Businessjustification,
 
       @ObjectModel.text.element: [ 'CityDescription' ]
       City,
@@ -39,9 +64,16 @@ define root view entity ZREFX_C_EMD_REQ
       ConfirmInformation,
       ConfirmEligibility,
       ConsentDate,
+      GovtAuthority,
+      GisProjectId,
+      GisLocation,
 
-      ReBusinessAreaDiv,
+      REDivOrg,
+      REDivOrgText,
+      REDivOrgTextAr,
 
+      RootInitiatorId,
+      RootInitiatorOrg,
       InitiatorId,
       InitiatorOrganization,
       InitiatorOrgTxt,
@@ -61,8 +93,15 @@ define root view entity ZREFX_C_EMD_REQ
       _Status.Description  as StatusDescription,
 
       /* Associations */
-      _Attachments  : redirected to composition child ZREFX_C_EMD_REQATT,
-      _WorkflowInfo : redirected to composition child ZREFX_C_EMD_WF,
+      _Attachments      : redirected to composition child ZREFX_C_EMD_REQATT,
+      _WorkflowInfo     : redirected to composition child ZREFX_C_EMD_WF,
+
+      // New Task UI Associations
+      _LandDetails      : redirected to composition child ZREFX_C_EMD_LAND,
+      _SiteVisits       : redirected to composition child ZREFX_C_EMD_SV,
+      _CommitteeMembers : redirected to composition child ZREFX_C_EMD_CMTEE,
+      _TaskAttachments  : redirected to composition child ZREFX_C_EMD_TSKATT,
+
       _EmdType,
       _City,
       _Status
