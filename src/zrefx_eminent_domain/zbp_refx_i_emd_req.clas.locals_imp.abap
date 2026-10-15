@@ -91,8 +91,8 @@ CLASS lhc_attachments IMPLEMENTATION.
     DATA: lv_repo_id    TYPE string,
           lv_documentid TYPE string.
 
-    " Fetch the Repository ID from your newly built Config Table
-    lv_repo_id = zcl_refx_gl_config=>get_instance( )->get_dms_repository_id( ).
+    " Retrieve Repository ID dynamically
+    lv_repo_id = zcl_refx_emd_config=>get_instance( )->get_dms_repository_id( ).
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
 

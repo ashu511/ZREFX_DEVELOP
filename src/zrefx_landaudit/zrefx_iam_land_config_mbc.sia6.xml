@@ -61,15 +61,15 @@
          </item>
          <item>
           <FIELD>TABLE</FIELD>
-          <VALUE>ZI_LANDCONFIGTABLE,ZREFX_LND_CONFIG</VALUE>
+          <VALUE>ZREFX_LND_CONFIG,ZI_LANDCONFIGTABLE</VALUE>
           <VALUES>
-           <item>
-            <UUID>Erk/yGaMH+Gx95jDdetcwg==</UUID>
-            <LOW_VALUE>ZI_LANDCONFIGTABLE</LOW_VALUE>
-           </item>
            <item>
             <UUID>Erk/yGaMH+Gx95jDdes8wg==</UUID>
             <LOW_VALUE>ZREFX_LND_CONFIG</LOW_VALUE>
+           </item>
+           <item>
+            <UUID>Erk/yGaMH+Gx95jDdetcwg==</UUID>
+            <LOW_VALUE>ZI_LANDCONFIGTABLE</LOW_VALUE>
            </item>
           </VALUES>
           <TEXT>Table Name</TEXT>

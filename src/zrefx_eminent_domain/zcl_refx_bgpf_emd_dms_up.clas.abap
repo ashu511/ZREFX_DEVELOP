@@ -30,8 +30,6 @@ CLASS zcl_refx_bgpf_emd_dms_up DEFINITION
 
 ENDCLASS.
 
-
-
 CLASS zcl_refx_bgpf_emd_dms_up IMPLEMENTATION.
 
   METHOD if_bgmc_op_single~execute.
@@ -48,8 +46,8 @@ CLASS zcl_refx_bgpf_emd_dms_up IMPLEMENTATION.
       RECEIVING
         ro_client = lo_cmis_client.
 
-    " HARDCODED FOR NOW - Replace with Config table later
-    lv_repo_id = '2c263705-b35e-47c2-82b2-cfeb4c6345c2'.
+    " Retrieve the repository ID dynamically from config
+    lv_repo_id = zcl_refx_emd_config=>get_instance( )->get_dms_repository_id( ).
 
     lo_cmis_client->get_repository_info(
       EXPORTING iv_repository_id   = lv_repo_id

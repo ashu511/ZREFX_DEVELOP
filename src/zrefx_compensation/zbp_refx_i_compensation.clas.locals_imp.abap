@@ -65,7 +65,7 @@ CLASS lhc_ZREFX_I_COMPENSATION IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD setInitialDate.
-      " Read the keys of the instances being created
+    " Read the keys of the instances being created
     READ ENTITIES OF zrefx_i_compensation IN LOCAL MODE
       ENTITY zrefx_i_compensation
       FIELDS ( Createddate ) WITH CORRESPONDING #( keys )
@@ -138,10 +138,12 @@ CLASS lhc_Attachments IMPLEMENTATION.
            lv_documentid TYPE string.
 
 * Download the object                                                                                     *
-    SELECT SINGLE config_value
-      FROM zrefx_btp_config
-      WHERE object_id   = 'repository_id'
-      INTO @lv_repo_id.
+*    SELECT SINGLE config_value
+*      FROM zrefx_btp_config
+*      WHERE object_id   = 'repository_id'
+*      INTO @lv_repo_id.
+
+    lv_repo_id = zcl_refx_cnp_config=>get_instance( )->get_dms_repository_id( ).
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
 
@@ -202,9 +204,11 @@ CLASS lhc_Attachments IMPLEMENTATION.
           ls_children    TYPE cmis_s_object_in_folder_list,
           lo_cmis_client TYPE REF TO if_cmis_client.
 
-    SELECT SINGLE config_value FROM zrefx_btp_config
-      WHERE object_id = 'repository_id'
-      INTO @lv_repo_id.
+*    SELECT SINGLE config_value FROM zrefx_btp_config
+*      WHERE object_id = 'repository_id'
+*      INTO @lv_repo_id.
+
+    lv_repo_id = zcl_refx_cnp_config=>get_instance( )->get_dms_repository_id( ).
 
     lo_cmis_client = cl_cmis_client_factory2=>get_instance( ).
 

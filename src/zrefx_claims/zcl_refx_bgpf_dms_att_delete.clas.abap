@@ -48,9 +48,11 @@ CLASS ZCL_REFX_BGPF_DMS_ATT_DELETE IMPLEMENTATION.
         ro_client = lo_cmis_client.
 
     " 1. Fetch Repository Configuration
-    SELECT SINGLE config_value FROM zrefx_btp_config
-      WHERE object_id = 'repository_id'
-      INTO @lv_repo_id.
+*    SELECT SINGLE config_value FROM zrefx_btp_config
+*      WHERE object_id = 'repository_id'
+*      INTO @lv_repo_id.
+
+ lv_repo_id = zcl_refx_claim_config=>get_instance( )->get_dms_repository_id( ).
 
     IF lv_repo_id IS INITIAL.
       RETURN.

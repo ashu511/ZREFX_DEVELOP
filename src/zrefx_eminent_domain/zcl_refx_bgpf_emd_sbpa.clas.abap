@@ -37,12 +37,14 @@ CLASS zcl_refx_bgpf_emd_sbpa IMPLEMENTATION.
 
   METHOD if_bgmc_op_single~execute.
 
-    " HARDCODED FOR NOW - Replace with Config table later
-    DATA(lv_btp_dest)  = CONV string( 'sap_process_automation_service' ).
-    DATA(lv_wf_def)    = 'sa30.sec-rs-dev-6durkmdm.re02eminentdomainprocess.rightOfWayProcess'.
-    DATA(lv_api_key)   = CONV string( 'oTFgNqAySUztqItT91etTzdvUEVGGvV6' ).
-    DATA(lv_env_id)    = 'realestate'.
-    DATA(lv_inbox_url) = 'https://sec-rs-dev-6durkmdm.launchpad.cfapps.sa30.hana.ondemand.com/site/realestate#WorkflowTask-DisplayMyInbox'.
+    " Read dynamically from the config singleton
+    DATA(lo_config) = zcl_refx_emd_config=>get_instance( ).
+
+    DATA(lv_btp_dest)  = lo_config->get_sbpa_destination( ).
+    DATA(lv_wf_def)    = lo_config->get_wf_definition_id( ).
+    DATA(lv_env_id)    = lo_config->get_wf_environment_id( ).
+    DATA(lv_api_key)   = lo_config->get_sbpa_api_key( ).
+    DATA(lv_inbox_url) = lo_config->get_sbpa_inbox_url( ).
 
     gs_context-inbox_url = lv_inbox_url.
 
