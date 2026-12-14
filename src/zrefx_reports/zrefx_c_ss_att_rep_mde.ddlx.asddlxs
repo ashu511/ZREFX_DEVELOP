@@ -1,0 +1,334 @@
+@Metadata.layer: #CUSTOMER
+annotate entity ZREFX_C_SS_REPORT with
+{
+  @EndUserText.label: 'Request ID'
+  @UI.lineItem: [{ position: 10 }]
+  @UI.selectionField: [{ position: 10 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_SS_ID_VH', element: 'RequestId' } }]
+  RequestId;
+
+  @EndUserText.label: 'Status Code'
+  @UI.lineItem: [{ position: 20 }]
+  @UI.selectionField: [{ position: 20 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  Status;
+
+  @EndUserText.label: 'Request Date'
+  @UI.lineItem: [{ position: 30 }]
+  RequestDate;
+
+  @EndUserText.label: 'Initiator ID'
+  @UI.lineItem: [{ position: 40 }]
+  @UI.selectionField: [{ position: 30 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_SS_INIT_ID_VH', element: 'InitiatorId' } }]
+  InitiatorId;
+
+  @EndUserText.label: 'Initiator Full Name'
+  @UI.lineItem: [{ position: 50 }]
+  InitiatorFullName;
+
+  @EndUserText.label: 'Initiator Full Name (AR)'
+  @UI.lineItem: [{ position: 60 }]
+  InitiatorFullNameAr;
+
+  @EndUserText.label: 'Initiator Email'
+  @UI.lineItem: [{ position: 70 }]
+  InitiatorEmail;
+
+  @EndUserText.label: 'Initiator Contact'
+  @UI.lineItem: [{ position: 80 }]
+  InitiatorContact;
+
+  @EndUserText.label: 'Initiator Department'
+  @UI.lineItem: [{ position: 90 }]
+  InitiatorDept;
+
+  @EndUserText.label: 'Initiator Org Code'
+  @UI.lineItem: [{ position: 100 }]
+  InitiatorOrgCode;
+
+  @EndUserText.label: 'Initiator Org Text'
+  @UI.lineItem: [{ position: 110 }]
+  InitiatorOrgTxt;
+
+  @EndUserText.label: 'Initiator Org Text (AR)'
+  @UI.lineItem: [{ position: 120 }]
+  InitiatorOrgTxtAr;
+
+  @EndUserText.label: 'Same As Requestor'
+  @UI.lineItem: [{ position: 130 }]
+  SameAsRequestor;
+
+  @EndUserText.label: 'Beneficiary BL'
+  @UI.lineItem: [{ position: 140 }]
+  BeneficiaryBl;
+
+  @EndUserText.label: 'Beneficiary Department'
+  @UI.lineItem: [{ position: 150 }]
+  BeneficiaryDept;
+
+  @EndUserText.label: 'Requesting Sector'
+  @UI.lineItem: [{ position: 160 }]
+  RequestingSector;
+
+  @EndUserText.label: 'Beneficiary Email'
+  @UI.lineItem: [{ position: 170 }]
+  @UI.selectionField: [{ position: 40 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_SS_BEN_EMAIL_VH', element: 'BeneficiaryEmail' } }]
+  BeneficiaryEmail;
+
+  @EndUserText.label: 'Project Name (EN)'
+  @UI.lineItem: [{ position: 180 }]
+  ProjectNameEn;
+
+  @EndUserText.label: 'Project Name (AR)'
+  @UI.lineItem: [{ position: 190 }]
+  ProjectNameAr;
+
+  @EndUserText.label: 'Request Purpose'
+  @UI.lineItem: [{ position: 200 }]
+  RequestPurpose;
+
+  @EndUserText.label: 'Business Justification'
+  @UI.lineItem: [{ position: 210 }]
+  BusinessJustification;
+
+  @EndUserText.label: 'Additional Comments'
+  @UI.lineItem: [{ position: 220 }]
+  AdditionalComments;
+
+  @EndUserText.label: 'Project Start Date'
+  @UI.lineItem: [{ position: 230 }]
+  ProjectStartDate;
+
+  @EndUserText.label: 'Project End Date'
+  @UI.lineItem: [{ position: 240 }]
+  ProjectEndDate;
+
+  @EndUserText.label: 'Target Occupancy Date'
+  @UI.lineItem: [{ position: 250 }]
+  TargetOccupancyDate;
+
+  @EndUserText.label: 'Estimated Budget'
+  @UI.lineItem: [{ position: 260 }]
+  EstimatedBudget;
+
+  @EndUserText.label: 'Currency'
+  @UI.lineItem: [{ position: 270 }]
+  Currency;
+
+  @EndUserText.label: 'Budget Year'
+  @UI.lineItem: [{ position: 280 }]
+  BudgetYear;
+
+  @EndUserText.label: 'Required Land Area (SQM)'
+  @UI.lineItem: [{ position: 290 }]
+  ReqLandAreaSqm;
+
+  @EndUserText.label: 'Required Built-up Area (SQM)'
+  @UI.lineItem: [{ position: 300 }]
+  ReqBuiltupAreaSqm;
+
+  @EndUserText.label: 'Number of Floors'
+  @UI.lineItem: [{ position: 310 }]
+  NoOfFloors;
+
+  @EndUserText.label: 'Future Expansion Area (SQM)'
+  @UI.lineItem: [{ position: 320 }]
+  FutureExpAreaSqm;
+
+  @EndUserText.label: 'Building Type'
+  @UI.lineItem: [{ position: 330 }]
+  BuildingType;
+
+  @EndUserText.label: 'Total Occupancy Capacity'
+  @UI.lineItem: [{ position: 340 }]
+  TotalOccupancyCap;
+
+  @EndUserText.label: 'Current Employees'
+  @UI.lineItem: [{ position: 350 }]
+  CurrentEmployees;
+
+  @EndUserText.label: 'Planned Employees (5 Yrs)'
+  @UI.lineItem: [{ position: 360 }]
+  PlannedEmp5yr;
+
+  @EndUserText.label: 'Employee Parking'
+  @UI.lineItem: [{ position: 370 }]
+  EmployeeParking;
+
+  @EndUserText.label: 'Visitor Parking'
+  @UI.lineItem: [{ position: 380 }]
+  VisitorParking;
+
+  @EndUserText.label: 'Executive Parking'
+  @UI.lineItem: [{ position: 390 }]
+  ExecutiveParking;
+
+  @EndUserText.label: 'Accessible Parking'
+  @UI.lineItem: [{ position: 400 }]
+  AccessibleParking;
+
+  @EndUserText.label: 'Bus Parking'
+  @UI.lineItem: [{ position: 410 }]
+  BusParking;
+
+  @EndUserText.label: 'Loading Bays'
+  @UI.lineItem: [{ position: 420 }]
+  LoadingBays;
+
+//  @EndUserText.label: 'Facility Component'
+//  @UI.lineItem: [{ position: 430 }]
+//  FacComponent;
+
+//  @EndUserText.label: 'Facility Other Description'
+//  @UI.lineItem: [{ position: 440 }]
+//  FacOtherDesc;
+
+  @EndUserText.label: 'GIS Project ID'
+  @UI.lineItem: [{ position: 450 }]
+  GisProjectId;
+
+  @EndUserText.label: 'GIS Location'
+  @UI.lineItem: [{ position: 460 }]
+  GisLocation;
+
+  @EndUserText.label: 'City'
+  @UI.lineItem: [{ position: 470 }]
+  City;
+
+  @EndUserText.label: 'Other City'
+  @UI.lineItem: [{ position: 480 }]
+  Othercity;
+
+  @EndUserText.label: 'Nearest Landmark'
+  @UI.lineItem: [{ position: 490 }]
+  NearestLandmark;
+
+  @EndUserText.label: 'Declaration Info Accurate'
+  @UI.lineItem: [{ position: 500 }]
+  DeclInfoAccurate;
+
+  @EndUserText.label: 'Declaration Date'
+  @UI.lineItem: [{ position: 510 }]
+  DeclDate;
+
+  @EndUserText.label: 'Declaration Budget Approved'
+  @UI.lineItem: [{ position: 520 }]
+  DeclBudgetApproved;
+
+  @EndUserText.label: 'Declaration Docs Attached'
+  @UI.lineItem: [{ position: 530 }]
+  DeclDocsAttached;
+
+  @EndUserText.label: 'RE Div Org ID'
+  @UI.lineItem: [{ position: 540 }]
+  ReDivOrgid;
+
+  @EndUserText.label: 'Reviewer ID'
+  @UI.lineItem: [{ position: 550 }]
+  ReviewerId;
+
+  @EndUserText.label: 'Reviewer Name (EN)'
+  @UI.lineItem: [{ position: 560 }]
+  ReviewerNameEn;
+
+  @EndUserText.label: 'Reviewer Name (AR)'
+  @UI.lineItem: [{ position: 570 }]
+  ReviewerNameAr;
+
+  @EndUserText.label: 'Reviewer Email'
+  @UI.lineItem: [{ position: 580 }]
+  ReviewerEmail;
+
+  @EndUserText.label: 'Reviewer Position ID'
+  @UI.lineItem: [{ position: 590 }]
+  ReviewerPosId;
+
+  @EndUserText.label: 'Reviewer Org ID'
+  @UI.lineItem: [{ position: 600 }]
+  ReviewerOrgId;
+
+  @EndUserText.label: 'Focal ID'
+  @UI.lineItem: [{ position: 610 }]
+  FocalId;
+
+  @EndUserText.label: 'Focal Name (EN)'
+  @UI.lineItem: [{ position: 620 }]
+  FocalNameEn;
+
+  @EndUserText.label: 'Focal Name (AR)'
+  @UI.lineItem: [{ position: 630 }]
+  FocalNameAr;
+
+  @EndUserText.label: 'Focal Email'
+  @UI.lineItem: [{ position: 640 }]
+  FocalEmail;
+
+  @EndUserText.label: 'Focal Position ID'
+  @UI.lineItem: [{ position: 650 }]
+  FocalPosId;
+
+  @EndUserText.label: 'Focal Org ID'
+  @UI.lineItem: [{ position: 660 }]
+  FocalOrgId;
+
+  @EndUserText.label: 'Focal Acknowledgement Flag'
+  @UI.lineItem: [{ position: 670 }]
+  FocalAckFlag;
+
+  @EndUserText.label: 'Lease In Contract No'
+  @UI.lineItem: [{ position: 680 }]
+  LeaseInContractNo;
+
+  @EndUserText.label: 'Lease In Start Date'
+  @UI.lineItem: [{ position: 690 }]
+  LeaseInStartDate;
+
+  @EndUserText.label: 'Lease In End Date'
+  @UI.lineItem: [{ position: 700 }]
+  LeaseInEndDate;
+
+  @EndUserText.label: 'Lease In Amount'
+  @UI.lineItem: [{ position: 710 }]
+  LeaseInAmount;
+
+  @EndUserText.label: 'Created By'
+  @UI.lineItem: [{ position: 720 }]
+  CreatedBy;
+
+  @EndUserText.label: 'Created At'
+  @UI.lineItem: [{ position: 730 }]
+  CreatedAt;
+
+  /* Associations */
+  @EndUserText.label: 'Attachments'
+  _Attachments;
+
+  @EndUserText.label: 'Building Type'
+  _BldTyp;
+
+  @EndUserText.label: 'City Details'
+  _City;
+
+  @EndUserText.label: 'Committee Members'
+  _CommitteeMembers;
+
+//  @EndUserText.label: 'Facility Component'
+//  _FacComp;
+
+  @EndUserText.label: 'Land Details'
+  _LandDetails;
+
+  @EndUserText.label: 'Site Visits'
+  _SiteVisits;
+
+  @EndUserText.label: 'Status'
+  _Status;
+
+  @EndUserText.label: 'Task Attachments'
+  _TaskAttachments;
+
+  @EndUserText.label: 'Workflow Info'
+  _WorkflowInfo;
+}

@@ -45,6 +45,7 @@ with additional save
       RowReqNo              = row_req_no;
       RowReqStatus          = row_req_status;
       RowRejReason          = row_rej_reason;
+      JudReqNo              = jud_req_no;
       Remarks               = remarks;
       ReqOrgCode            = req_org_code;
       ReqOrgDesc            = req_org_desc;

@@ -18,11 +18,15 @@ CLASS zcl_refx_bgpf_lnd_ecc_up DEFINITION
     DATA mt_land_data TYPE tt_land_audit.
 ENDCLASS.
 
-CLASS zcl_refx_bgpf_lnd_ecc_up IMPLEMENTATION.
+
+
+CLASS ZCL_REFX_BGPF_LND_ECC_UP IMPLEMENTATION.
+
 
   METHOD set_data.
     mt_land_data = it_land_data.
   ENDMETHOD.
+
 
   METHOD if_bgmc_op_single~execute.
     DATA: lo_destination  TYPE REF TO if_http_destination,
@@ -70,5 +74,4 @@ CLASS zcl_refx_bgpf_lnd_ecc_up IMPLEMENTATION.
                                                ).
     ENDTRY.
   ENDMETHOD.
-
 ENDCLASS.

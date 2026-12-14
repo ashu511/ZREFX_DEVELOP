@@ -70,7 +70,7 @@ ENDCLASS.
 
 
 
-CLASS zcl_refx_bgpf_complaints_sbpa IMPLEMENTATION.
+CLASS ZCL_REFX_BGPF_COMPLAINTS_SBPA IMPLEMENTATION.
 
 
   METHOD if_bgmc_op_single~execute.
@@ -274,5 +274,4 @@ CLASS zcl_refx_bgpf_complaints_sbpa IMPLEMENTATION.
     gs_context-vendorname_en        = vendorname_en.
 
   ENDMETHOD.
-
 ENDCLASS.

@@ -1,0 +1,104 @@
+@Metadata.layer: #CUSTOMER
+
+annotate entity ZREFX_C_LAND_ATT_REP with
+{
+  @UI.facet: [
+    {
+      id: 'AttachmentDetails',
+      purpose: #STANDARD,
+      type: #IDENTIFICATION_REFERENCE,
+      label: 'Attachment Information',
+      position: 10
+    }
+  ]
+  @EndUserText.label: 'Land Audit Id'
+  @UI.hidden: true
+  LandAuditId;
+  @EndUserText.label: 'Attachment ID'
+  @UI.hidden: true
+  AttachmentId;
+
+  //  @UI: {
+  //    lineItem: [{ position: 10, importance: #HIGH }],
+  //    identification: [{ position: 10, label: 'Document ID' }]
+  //  }
+  @UI.hidden: true
+    @EndUserText.label: 'Document ID'
+    dmsid;
+
+  //  @UI: {
+  //    lineItem: [{ position: 20, importance: #MEDIUM }],
+  //    identification: [{ position: 20, label: 'Document Type' }]
+  //  }
+  //  @EndUserText.label: 'Document Type'
+  //  Documenttype;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 30, importance: #HIGH }],
+  //    identification: [{ position: 30, label: 'Document Name' }]
+  //  }
+  //  @EndUserText.label: 'Document Name'
+  //  Documentname;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 40, importance: #MEDIUM }],
+  //    identification: [{ position: 40, label: 'Category' }]
+  //  }
+  //  @EndUserText.label: 'Category'
+  //  @UI.hidden: true
+  //  Category;
+  //
+  @UI: {
+    lineItem: [{ position: 50, importance: #HIGH }],
+    identification: [{ position: 50, label: 'File Name' }]
+  }
+  @EndUserText.label: 'File Name'
+  
+  Filename;
+  //
+  //  @UI.hidden: true
+  //  Mediatype;
+  //
+  //  @UI.hidden: true
+  //  Mimetype;
+
+  // --- Adjusted Content Annotation to prevent upload/delete rendering ---
+  @UI: {
+    lineItem: [
+      { position: 60, label: 'Download', importance: #HIGH, type: #STANDARD }
+    ],
+    identification: [
+      { position: 60, label: 'Download File', type: #STANDARD }
+    ]
+  }
+  @EndUserText.label: 'Download File'
+  Content;
+  // --------------------------------------------------------------------
+
+  //  @UI: {
+  //    lineItem: [{ position: 70, importance: #LOW }],
+  //    identification: [{ position: 70, label: 'Notes' }]
+  //  }
+  //  @EndUserText.label: 'Notes'
+  //  Notes;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 80, label: 'Created By', importance: #LOW }],
+  //    identification: [{ position: 80, label: 'Created By' }]
+  //  }
+  //  @EndUserText.label: 'Created By'
+  //  CreatedBy;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 90, label: 'Created At', importance: #LOW }],
+  //    identification: [{ position: 90, label: 'Created At' }]
+  //  }
+  //  @EndUserText.label: 'Created At'
+  //  CreatedAt;
+  //
+  //  @UI.hidden: true
+  //  LastChangedAt;
+  //
+  //  @UI.hidden: true
+
+}

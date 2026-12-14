@@ -297,10 +297,13 @@ CLASS lhc_attachments IMPLEMENTATION.
           lv_documentid TYPE string.
 
     " Fetch the Repository ID from your newly built Config Table
-    SELECT SINGLE config_value
-      FROM zrefx_btp_config
-      WHERE object_id = 'repository_id'
-      INTO @lv_repo_id.
+*    SELECT SINGLE config_value
+*      FROM zrefx_btp_config
+*      WHERE object_id = 'repository_id'
+*      INTO @lv_repo_id.
+
+    lv_repo_id = zcl_refx_row_config=>get_instance( )->get_dms_repository_id( ).
+
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
 

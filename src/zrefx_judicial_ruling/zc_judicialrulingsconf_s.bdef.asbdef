@@ -1,0 +1,30 @@
+projection;
+strict;
+use draft;
+use side effects;
+define behavior for ZC_JudicialRulingsConf_S alias JudicialRulingsCAll
+{
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+  use action SelectCustomizingTransptReq;
+
+  use association _JudicialRulingsConf { create; with draft; }
+
+}
+
+define behavior for ZC_JudicialRulingsConf alias JudicialRulingsConf
+use etag
+{
+  use update;
+  use delete;
+
+  use action Deprecate;
+  use action Invalidate;
+  use action Copy;
+
+  use association _JudicialRulingsCAll { with draft; }
+
+}

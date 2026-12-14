@@ -1,0 +1,351 @@
+CLASS lhc_attachments DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS updateDmsId FOR MODIFY
+       keys FOR ACTION Attachments~updateDmsId RESULT result.
+    METHODS download FOR MODIFY
+       keys FOR ACTION Attachments~download RESULT result.
+
+ENDCLASS.
+
+CLASS lhc_attachments IMPLEMENTATION.
+
+  METHOD updateDmsId.
+    DATA lv_empty_content TYPE xstring.
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+      " LOCAL MODE bypasses the UI lock to update Dmsid and wipe the HANA binary
+      MODIFY ENTITIES OF zrefx_i_conflicts IN LOCAL MODE
+        ENTITY Attachments
+        UPDATE FIELDS ( Dmsid Content )
+        WITH VALUE #( ( RequestId         = <ls_key>-RequestId
+                        AttachmentId      = <ls_key>-AttachmentId
+                        Dmsid             = <ls_key>-%param-documentid
+                        Content = lv_empty_content ) ).
+    ENDLOOP.
+
+    READ ENTITIES OF zrefx_i_conflicts IN LOCAL MODE
+      ENTITY Attachments ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_attachments).
+
+    result = VALUE #( FOR att IN lt_attachments ( %tky = att-%tky %param = att ) ).
+  ENDMETHOD.
+
+  METHOD download.
+    " Initialize the standard BTP CMIS Client
+    DATA(lo_cmis_client) = cl_cmis_client_factory2=>get_instance( ).
+
+    DATA: lv_repo_id    TYPE string,
+          lv_documentid TYPE string.
+*---- Need to change this class
+    lv_repo_id = zcl_refx_row_config=>get_instance( )->get_dms_repository_id( ).
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+
+      lv_documentid = <ls_key>-%param-documentid.
+
+      " Skip if no document ID was provided by the UI5 payload
+      IF lv_documentid IS INITIAL.
+        CONTINUE.
+      ENDIF.
+
+      TRY.
+          " 1. Attempt the download stream from BTP DMS
+          CALL METHOD lo_cmis_client->get_content_stream
+            EXPORTING
+              iv_repository_id = lv_repo_id
+              iv_object_id     = lv_documentid
+            IMPORTING
+              es_content       = DATA(lv_content).
+
+          " 2. Pass the xstring (binary stream) back to the UI5 front-end
+          APPEND VALUE #(
+           %cid   = <ls_key>-%cid
+           %param = VALUE #( content = lv_content-stream )
+           ) TO result.
+
+          " --- ERROR HANDLING ---
+        CATCH cx_cmis_object_not_found.
+          " Document might have been deleted directly in BTP
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %fail-cause = if_abap_behv=>cause-not_found ) TO failed-attachments.
+
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %msg = new_message_with_text(
+                                   text     = 'Document not found or already deleted in DMS.'
+                                   severity = if_abap_behv_message=>severity-error )
+                        ) TO reported-attachments.
+
+        CATCH cx_cmis_root INTO DATA(lx_cmis).
+          " Network timeout or configuration failure
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %fail-cause = if_abap_behv=>cause-not_found ) TO failed-attachments.
+
+          APPEND VALUE #( %cid = <ls_key>-%cid
+                          %msg = new_message_with_text(
+                                   text     = 'Failed to download document from DMS.'
+                                   severity = if_abap_behv_message=>severity-error )
+                        ) TO reported-attachments.
+      ENDTRY.
+
+    ENDLOOP.
+
+
+  ENDMETHOD.
+
+ENDCLASS.
+
+CLASS lhc_Conflicts DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+
+    METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
+      REQUEST requested_authorizations FOR Conflicts RESULT result.
+
+ENDCLASS.
+
+CLASS lhc_Conflicts IMPLEMENTATION.
+
+  METHOD get_global_authorizations.
+  ENDMETHOD.
+
+ENDCLASS.
+
+CLASS lsc_ZREFX_I_CONFLICTS DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+
+    METHODS adjust_numbers REDEFINITION.
+
+    METHODS cleanup_finalize REDEFINITION.
+     METHODS save_modified REDEFINITION.
+
+ENDCLASS.
+
+CLASS lsc_ZREFX_I_CONFLICTS IMPLEMENTATION.
+
+  METHOD adjust_numbers.
+
+*-------------------------------------------------------------------------------*
+* Get Next number using Number range Object for Conflicts
+*-------------------------------------------------------------------------------*
+    DATA lv_number_raw TYPE cl_numberrange_runtime=>nr_number. "value from number range
+    DATA lv_number TYPE string.
+    " Variables to Trigger the SBPA for created complaints
+
+    LOOP AT mapped-conflicts ASSIGNING FIELD-SYMBOL(<fs_con>). "REFERENCE INTO DATA(map).
+      IF <fs_con>-RequestId  IS INITIAL.
+        TRY.
+            cl_numberrange_runtime=>number_get(
+              EXPORTING
+                nr_range_nr       = '01'
+                object            = 'ZREFX_CONR'
+*              quantity          = 1
+              IMPORTING
+                number            = lv_number_raw
+            ).
+          CATCH cx_number_ranges INTO DATA(lx_error)  ##NO_HANDLER.
+
+        ENDTRY.
+        lv_number = |{ CONV i( lv_number_raw ) }|.
+        DATA(current_date) = cl_abap_context_info=>get_system_date( ).
+        DATA(current_year) = current_date(4).
+        lv_number  =  |{ 'CON' } {  current_year } { lv_number  }|.
+        CONDENSE  lv_number NO-GAPS.
+        <fs_con>-RequestId = lv_number.
+      ENDIF.
+    ENDLOOP.
+
+    " =====================================================================
+    " 2. CHILD: Request Attachments
+    " =====================================================================
+    LOOP AT mapped-attachments ASSIGNING FIELD-SYMBOL(<lfs_att>).
+      TRY.
+          DATA(lv_attachid) = cl_system_uuid=>create_uuid_c32_static( ).
+        CATCH cx_uuid_error.
+          " Handle exception: Add message to reported or skip
+          CONTINUE.
+      ENDTRY.
+
+      DATA(lv_RequestId) = <lfs_att>-%tmp-RequestId.
+
+      <lfs_att>-RequestId  = lv_RequestId.
+      <lfs_att>-AttachmentId = lv_attachid.
+
+    ENDLOOP.
+    " =====================================================================
+    " 3. CHILD: Workflow Instance
+    " =====================================================================
+    LOOP AT mapped-workflowlogs ASSIGNING FIELD-SYMBOL(<ls_wf>).
+      IF <ls_wf>-LogUuid IS INITIAL.
+        TRY.
+            <ls_wf>-LogUuid = cl_system_uuid=>create_uuid_x16_static( ).
+          CATCH cx_uuid_error ##NO_HANDLER.
+        ENDTRY.
+        <ls_wf>-RequestId = <ls_wf>-%tmp-RequestId.
+      ENDIF.
+
+    ENDLOOP.
+
+
+  ENDMETHOD.
+
+method save_modified.
+
+    " =====================================================================
+    " VARIABLE DECLARATIONS
+    " =====================================================================
+    " Variables for DMS Background Process
+    DATA: lo_dms_op    TYPE REF TO zcl_refx_bgpf_con_dms_up,
+          lt_dms_queue TYPE zcl_refx_bgpf_lnd_dms_up=>tt_context.
+
+    " Variables for SBPA Background Process
+    DATA: lo_sbpa_op TYPE REF TO zcl_refx_bgpf_con_sbpa,
+          lo_process TYPE REF TO if_bgmc_process_single_op,
+          lx_bgmc    TYPE REF TO cx_bgmc.
+
+    " Keep track of which Govt Land Audit requests were officially 'Submitted' in this transaction
+    DATA lt_submitted_requests TYPE TABLE OF zrefx_conflicts-request_id.
+
+    " =====================================================================
+    " 1. TRACK SUBMISSIONS FROM 'CREATE'
+    " =====================================================================
+    IF create-conflicts IS NOT INITIAL.
+      LOOP AT create-conflicts INTO DATA(ls_con_create).
+        " If the UI immediately passed 'SUBM' on creation
+        APPEND ls_con_create-RequestId TO lt_submitted_requests.
+      ENDLOOP.
+    ENDIF.
+
+    " =====================================================================
+    " 2. TRACK SUBMISSIONS FROM 'UPDATE' (Draft to Submit Transition)
+    " =====================================================================
+    IF update-conflicts IS NOT INITIAL.
+      LOOP AT update-conflicts INTO DATA(ls_con_update).
+        " Critical: Check if the UI *actually changed* the status to 'SUBM' during this update
+        IF ls_con_update-%control-Status = if_abap_behv=>mk-on AND
+                                               ls_con_update-Status = '02'.
+          APPEND ls_con_update-RequestId TO lt_submitted_requests.
+        ENDIF.
+      ENDLOOP.
+    ENDIF.
+
+    " =====================================================================
+    " 3. QUEUE MAIN REQUEST ATTACHMENTS (On Submission)
+    " =====================================================================
+    " If any requests were officially submitted, we gather ALL their pending attachments
+    IF lt_submitted_requests IS NOT INITIAL.
+
+      READ ENTITIES OF zrefx_i_conflicts IN LOCAL MODE
+        ENTITY Conflicts BY \_Attachments
+        FIELDS ( RequestId AttachmentId Filename Mimetype Content )
+        WITH VALUE #( FOR req IN lt_submitted_requests ( RequestId = req ) )
+        RESULT DATA(lt_attachments_to_upload).
+
+      LOOP AT lt_attachments_to_upload INTO DATA(ls_att).
+        " Only trigger upload if there is physical file content in HANA
+        IF ls_att-Content IS NOT INITIAL.
+          APPEND VALUE #( entity_type  = 'REQ'
+                          requestid    = ls_att-RequestId
+                          attachmentid = ls_att-AttachmentId
+                          content      = ls_att-Content
+                          filename     = ls_att-Filename
+                          mimetype     = ls_att-Mimetype
+                        ) TO lt_dms_queue.
+        ENDIF.
+      ENDLOOP.
+    ENDIF.
+
+    " =====================================================================
+    " 3. HANDLE SBPA WORKFLOW TRIGGER (For Submitted Requests)
+    " =====================================================================
+    " Read the full Conflicts records that were just submitted
+    READ ENTITIES OF zrefx_i_conflicts IN LOCAL MODE
+      ENTITY Conflicts ALL FIELDS
+      WITH VALUE #( FOR req IN lt_submitted_requests ( RequestId = req ) )
+      RESULT DATA(lt_full_requests).
+
+    LOOP AT lt_full_requests INTO DATA(ls_full_req).
+      TRY.
+          lo_sbpa_op = NEW zcl_refx_bgpf_con_sbpa( ).
+
+          " Set context for the workflow
+          lo_sbpa_op->set_context_data(
+            requestid   = ls_full_req-RequestId
+           submittedby =  ls_full_req-EmpId
+          ).
+
+          " Queue the operation in bgPF
+          lo_process = cl_bgmc_process_factory=>get_default( )->create( ).
+          lo_process->set_name( 'CallROWSBPA' )->set_operation( lo_sbpa_op )->save_for_execution( ).
+
+        CATCH cx_bgmc INTO lx_bgmc ##NO_HANDLER.
+      ENDTRY.
+    ENDLOOP.
+    " =====================================================================
+    " 5. QUEUE MAIN REQUEST ATTACHMENTS (For Direct API/UI Additions)
+    " =====================================================================
+    IF create-attachments IS NOT INITIAL.
+
+      " 1. Read the parent status to ensure we don't upload Draft files
+      DATA lt_parent_keys TYPE TABLE FOR READ IMPORT zrefx_i_conflicts.
+      LOOP AT create-attachments ASSIGNING FIELD-SYMBOL(<ls_att_keys>).
+        APPEND VALUE #( RequestId = <ls_att_keys>-RequestId ) TO lt_parent_keys.
+      ENDLOOP.
+
+      SORT lt_parent_keys BY RequestId.
+      DELETE ADJACENT DUPLICATES FROM lt_parent_keys COMPARING RequestId.
+
+
+
+      DATA lt_dms_create_api TYPE zcl_refx_bgpf_con_dms_up=>tt_context.
+
+      LOOP AT create-attachments ASSIGNING FIELD-SYMBOL(<lfs_req_att>).
+        " Skip if there's no content to upload
+        IF <lfs_req_att>-Content IS INITIAL.
+          CONTINUE.
+        ENDIF.
+
+        " === GUARD 1: DOUBLE TRIGGER PREVENTION ===
+        " If this request was JUST submitted in this transaction,
+        " the lt_submitted_requests block above already queued this file.
+        IF line_exists( lt_submitted_requests[ table_line = <lfs_req_att>-RequestId ] ).
+          CONTINUE.
+        ENDIF.
+
+        " === GUARD 2: DRAFT PREVENTION ===
+*        " If the parent is still a Draft, do not upload yet.
+
+
+        APPEND VALUE #( entity_type  = 'CON'
+                        requestid    = <lfs_req_att>-RequestId
+                        attachmentid = <lfs_req_att>-AttachmentId
+                        content      = <lfs_req_att>-Content
+                        filename     = <lfs_req_att>-Filename
+                        mimetype     = <lfs_req_att>-Mimetype ) TO lt_dms_queue.
+      ENDLOOP.
+
+    ENDIF.
+
+    " =====================================================================
+    " 8. EXECUTE UNIFIED BGPF BACKGROUND UPLOAD
+    " =====================================================================
+    IF lt_dms_queue IS NOT INITIAL.
+      TRY.
+          lo_dms_op = NEW zcl_refx_bgpf_con_dms_up( ).
+          lo_dms_op->set_context_data( it_context = lt_dms_queue ).
+
+          cl_bgmc_process_factory=>get_default( )->create(
+            )->set_name( 'Conflicts_DMS_Upload'
+            )->set_operation( lo_dms_op
+            )->save_for_execution( ).
+
+        CATCH cx_bgmc INTO lx_bgmc ##NO_HANDLER.
+      ENDTRY.
+    ENDIF.
+
+
+endmethod.
+  METHOD cleanup_finalize.
+  ENDMETHOD.
+
+ENDCLASS.

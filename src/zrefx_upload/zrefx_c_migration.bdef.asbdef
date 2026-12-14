@@ -16,6 +16,7 @@ define behavior for ZREFX_C_MIGRATION alias Migration
 
   use association _ComplaintsItems { create; with draft; }
   use association _ClaimsItems { create; with draft; }
+  use association _LandReqItems { create; with draft; }
 }
 
 define behavior for ZREFX_C_MIG_S_CLM alias ClaimsItems
@@ -27,6 +28,14 @@ define behavior for ZREFX_C_MIG_S_CLM alias ClaimsItems
 }
 
 define behavior for ZREFX_C_MIG_S_COMP alias ComplaintsItems
+{
+  use update;
+  use delete;
+
+  use association _Job { with draft; }
+}
+
+define behavior for ZREFX_C_MIG_S_LREQ alias LandReqItems
 {
   use update;
   use delete;

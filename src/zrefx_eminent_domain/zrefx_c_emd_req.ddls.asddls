@@ -27,6 +27,8 @@ define root view entity ZREFX_C_EMD_REQ
       RowReqNo,
       RowReqStatus,
       RowRejReason,
+      
+      JudReqNo,
 
       Remarks,
 

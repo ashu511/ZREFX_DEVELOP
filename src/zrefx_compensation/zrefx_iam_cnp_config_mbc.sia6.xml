@@ -61,15 +61,15 @@
          </item>
          <item>
           <FIELD>TABLE</FIELD>
-          <VALUE>ZREFX_CNP_CONFIG,ZI_COMPENSATIONCONFIGS</VALUE>
+          <VALUE>ZI_COMPENSATIONCONFIGS,ZREFX_CNP_CONFIG</VALUE>
           <VALUES>
-           <item>
-            <UUID>Sof7YpuXH9GtlzEfCq1zFA==</UUID>
-            <LOW_VALUE>ZREFX_CNP_CONFIG</LOW_VALUE>
-           </item>
            <item>
             <UUID>Sof7YpuXH9GtlzEfCq2TFA==</UUID>
             <LOW_VALUE>ZI_COMPENSATIONCONFIGS</LOW_VALUE>
+           </item>
+           <item>
+            <UUID>Sof7YpuXH9GtlzEfCq1zFA==</UUID>
+            <LOW_VALUE>ZREFX_CNP_CONFIG</LOW_VALUE>
            </item>
           </VALUES>
           <TEXT>Table Name</TEXT>

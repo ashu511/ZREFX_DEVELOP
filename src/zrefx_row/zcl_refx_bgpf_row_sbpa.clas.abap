@@ -36,7 +36,8 @@ ENDCLASS.
 
 
 
-CLASS zcl_refx_bgpf_row_sbpa IMPLEMENTATION.
+CLASS ZCL_REFX_BGPF_ROW_SBPA IMPLEMENTATION.
+
 
   METHOD if_bgmc_op_single~execute.
     " =======================================================================
@@ -157,5 +158,4 @@ CLASS zcl_refx_bgpf_row_sbpa IMPLEMENTATION.
     mv_submittedby    = submittedby.
     gs_context-row_id = requestid.
   ENDMETHOD.
-
 ENDCLASS.

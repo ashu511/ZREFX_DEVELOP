@@ -41,7 +41,8 @@ ENDCLASS.
 
 
 
-CLASS zcl_refx_bgpf_lnd_sbpa IMPLEMENTATION.
+CLASS ZCL_REFX_BGPF_LND_SBPA IMPLEMENTATION.
+
 
   METHOD if_bgmc_op_single~execute.
     " =======================================================================
@@ -184,5 +185,4 @@ CLASS zcl_refx_bgpf_lnd_sbpa IMPLEMENTATION.
 *    gs_context-initiatoremail = initiatorEmail.
 *    gs_context-landauditeremail = landAuditerEmail.
   ENDMETHOD.
-
 ENDCLASS.

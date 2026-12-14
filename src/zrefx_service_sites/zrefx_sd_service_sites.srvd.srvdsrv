@@ -1,0 +1,16 @@
+@EndUserText.label: 'Service Definition for Service Sites'
+define service ZREFX_SD_Service_Sites {
+  expose ZREFX_C_SRV_REQ      as SrvRequest;
+  expose ZREFX_C_SRV_ATT      as RequestAttachments;
+  expose ZREFX_C_SRV_WF       as WorkflowInfo;
+  expose ZREFX_C_SRV_LAND     as LandDetails;
+  expose ZREFX_C_SRV_SV       as SiteVisits;
+  expose ZREFX_C_SRV_CMTEE    as CommitteeMembers;
+  expose ZREFX_C_SRV_TSKATT   as TaskAttachments;
+  expose ZREFX_C_SRV_FACCMP   as FacComponents;
+  expose ZREFX_C_SRV_CONFIGS  as Configs;
+  expose ZREFX_I_SRV_BLD_TYP  as BldTypF4;
+  expose ZREFX_I_SRV_FAC_COMP as FacCompF4;
+  expose ZREFX_DOV_CITY       as CityF4;
+  expose ZREFX_DOV_STATUS     as StatusF4;
+}

@@ -10,7 +10,8 @@ annotate entity ZREFX_C_MIGRATION with
   @UI.facet: [
   { id: 'General', type: #IDENTIFICATION_REFERENCE, label: 'Upload Settings', position: 10 },
   { id: 'CompPreview', type: #LINEITEM_REFERENCE, label: 'Complaints Preview Data', targetElement: '_ComplaintsItems', position: 20, hidden:#(HideComplaints) },
-  { id: 'ClaimPreview', type: #LINEITEM_REFERENCE, label: 'Claims Preview Data', targetElement: '_ClaimsItems', position: 30, hidden: #(HideClaims) }
+  { id: 'ClaimPreview', type: #LINEITEM_REFERENCE, label: 'Claims Preview Data', targetElement: '_ClaimsItems', position: 30, hidden: #(HideClaims) },
+  { id: 'LandReqPreview', type: #LINEITEM_REFERENCE, label: 'SE Own Land Preview Data', targetElement: '_LandReqItems', position: 40, hidden: #(HideLandReq) }
   ]
 
   @UI.hidden: true

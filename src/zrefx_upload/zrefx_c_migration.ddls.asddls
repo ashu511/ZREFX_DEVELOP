@@ -24,6 +24,8 @@ define root view entity ZREFX_C_MIGRATION
       HideComplaints,
       @UI.hidden: true
       HideClaims,
+      @UI.hidden: true
+      HideLandReq,
 
       @EndUserText.label: 'Download Template'
       @Semantics.largeObject: { mimeType: 'TemplateMime', fileName: 'TemplateName', contentDispositionPreference: #ATTACHMENT }
@@ -33,6 +35,7 @@ define root view entity ZREFX_C_MIGRATION
 
       /* Associations */
       _ComplaintsItems : redirected to composition child ZREFX_C_MIG_S_COMP,
-      _ClaimsItems     : redirected to composition child ZREFX_C_MIG_S_CLM
+      _ClaimsItems     : redirected to composition child ZREFX_C_MIG_S_CLM,
+      _LandReqItems    : redirected to composition child ZREFX_C_MIG_S_LREQ
 
 }

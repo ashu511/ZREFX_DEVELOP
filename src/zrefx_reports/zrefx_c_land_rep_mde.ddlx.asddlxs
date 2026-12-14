@@ -1,0 +1,84 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Land Detail',
+    typeNamePlural: 'Land Details',
+    title: { type: #STANDARD, value: 'LandId' },
+    description: { type: #STANDARD, value: 'Landno' }
+  }
+}
+annotate view ZREFX_C_LAND_REP with
+{
+  @UI.facet: [
+    {
+      id: 'LandGeneral',
+      purpose: #STANDARD,
+      type: #IDENTIFICATION_REFERENCE,
+      label: 'Land Information',
+      position: 10
+    }
+  ]
+    @EndUserText.label: 'Land Audit Id'
+  @UI.hidden: true
+  LandAuditId;
+  @EndUserText.label: 'Land ID'
+  @UI.hidden: true
+  LandId;
+
+  @UI: {
+    lineItem: [{ position: 10, importance: #HIGH }],
+    identification: [{ position: 10, label: 'Land Number' }]
+  }
+  @EndUserText.label: 'Land Number'
+  Landno;
+
+  @UI: {
+    lineItem: [{ position: 20, importance: #MEDIUM }],
+    identification: [{ position: 20, label: 'Company Code' }]
+  }
+  @EndUserText.label: 'Company Code'
+  Bukrs;
+
+  @UI: {
+    lineItem: [{ position: 30, importance: #MEDIUM }],
+    identification: [{ position: 30, label: 'Business Entity' }]
+  }
+  @EndUserText.label: 'Business Entity'
+  Rebdbeno;
+
+  //  @UI: {
+  //    lineItem: [{ position: 40, importance: #HIGH }],
+  //    identification: [{ position: 40, label: 'Audit Date' }]
+  //  }
+  //  AuditDate;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 50, importance: #LOW }],
+  //    identification: [{ position: 50, label: 'Requester' }]
+  //  }
+  //  Requester;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 60, importance: #LOW }],
+  //    identification: [{ position: 60, label: 'Approver' }]
+  //  }
+  //  Approver;
+  //
+  //  @UI: {
+  //    lineItem: [{ position: 70, importance: #HIGH, criticality: 'Status' }],
+  //    identification: [{ position: 70, label: 'Status' }]
+  //  }
+  //  Status;
+  //
+  //  @UI: { identification: [{ position: 80, label: 'Request Date' }] }
+  //  RequestDate;
+  //
+  //  @UI: { identification: [{ position: 90, label: 'Approved Date' }] }
+  //  ApprovedDate;
+  //
+  //  @UI.hidden: true
+  //  Lastchangedat;
+  //
+  //  @UI.hidden: true
+  //  Locallastchangedat;
+}

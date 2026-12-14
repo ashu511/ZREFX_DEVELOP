@@ -1,0 +1,6 @@
+@EndUserText.label: 'Conflicts'
+define service ZREFX_SD_CONFLICTS {
+  expose ZREFX_C_CONFLICTS;
+  expose ZREFX_C_CONF_ATT;
+  expose ZREFX_C_CONF_WF;
+}

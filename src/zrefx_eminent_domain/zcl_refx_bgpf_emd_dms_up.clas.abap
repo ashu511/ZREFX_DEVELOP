@@ -30,7 +30,10 @@ CLASS zcl_refx_bgpf_emd_dms_up DEFINITION
 
 ENDCLASS.
 
-CLASS zcl_refx_bgpf_emd_dms_up IMPLEMENTATION.
+
+
+CLASS ZCL_REFX_BGPF_EMD_DMS_UP IMPLEMENTATION.
+
 
   METHOD if_bgmc_op_single~execute.
     DATA: lt_properties  TYPE cmis_t_client_property,
@@ -164,8 +167,8 @@ CLASS zcl_refx_bgpf_emd_dms_up IMPLEMENTATION.
     ENDLOOP.
   ENDMETHOD.
 
+
   METHOD set_context_data.
     mt_context_data = it_context.
   ENDMETHOD.
-
 ENDCLASS.

@@ -1,0 +1,5 @@
+@MappingRole: true
+define role ZC_JudicialRulingsConf {
+  grant select on ZC_JudicialRulingsConf
+  where INHERITING CONDITIONS FROM ENTITY ZI_JudicialRulingsConf;
+}

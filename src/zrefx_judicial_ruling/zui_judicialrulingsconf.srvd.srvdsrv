@@ -1,0 +1,6 @@
+@ObjectModel.leadingEntity.name: 'ZC_JudicialRulingsConf_S'
+@OData.draftSessionSupported: true
+define service ZUI_JUDICIALRULINGSCONF {
+  expose ZC_JUDICIALRULINGSCONF_S as JudicialRulingsCAll;
+  expose ZC_JUDICIALRULINGSCONF as JudicialRulingsConf;
+}

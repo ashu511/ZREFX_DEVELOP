@@ -1,0 +1,176 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Land Audit Report',
+    typeNamePlural: 'Land Audit Reports',
+    title: { type: #STANDARD, value: 'LandAuditId' }
+  }
+}
+annotate view ZREFX_C_LANDAUDIT_REP with
+{
+  @UI.facet: [
+    {
+      id: 'LandLineItems',
+      purpose: #STANDARD,
+      type: #LINEITEM_REFERENCE,
+      targetElement: '_Land',
+      label: 'Land Details',
+      position: 10
+    },
+    {
+      id: 'AttachmentLineItems',
+      purpose: #STANDARD,
+      type: #LINEITEM_REFERENCE,
+      targetElement: '_Attachments', -- Ensure this matches the association name in your ZREFX_C_LANDAUDIT_REP view definition
+      label: 'Attachments',
+      position: 20
+    }
+  ]
+
+  @UI: { 
+    lineItem: [{ position: 5 }],
+    identification: [{ position: 5}],
+    selectionField: [{ position: 5 }]
+  }
+  @EndUserText.label: 'Land Audit Id'
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_LANDAUDIT_ID_VH', element: 'LandAuditId' } }]
+  
+  LandAuditId;
+
+
+//  @UI: { 
+//    lineItem: [{ position: 10, importance: #HIGH }],
+//    identification: [{ position: 10, label: 'Real Estate Business Property' }]
+//  }
+//  @EndUserText.label: 'Real Estate Business Property'
+//  Rebdprno;
+//
+//  @UI: { 
+//    lineItem: [{ position: 20, importance: #HIGH }],
+//    identification: [{ position: 20, label: 'Company Code' }]
+//  }
+//  @EndUserText.label: 'Company Code'
+//  Bukrs;
+
+//  @UI: { 
+//    lineItem: [{ position: 30, importance: #MEDIUM }],
+//    identification: [{ position: 30, label: 'Building/Land Number' }]
+//  }
+//  @EndUserText.label: 'Building/Land Number'
+//  Rebdbeno;
+
+//  @UI: { 
+//    lineItem: [{ position: 40, importance: #HIGH }],
+//    identification: [{ position: 40, label: 'Audit Date' }]
+//  }
+//  @EndUserText.label: 'Audit Date'
+//  AuditDate;
+
+  @UI: { 
+    lineItem: [{ position: 50, importance: #MEDIUM }],
+    identification: [{ position: 50, label: 'Requester' }],
+     selectionField: [{ position: 20 }]
+  }
+  @EndUserText.label: 'Requester'
+    @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_LANDAUDIT_REQ_VH', element: 'Requester' } }]
+  Requester;
+
+  @UI: { 
+    lineItem: [{ position: 60, importance: #MEDIUM }],
+    identification: [{ position: 60, label: 'Approver' }],
+     selectionField: [{ position: 30 }]
+  }
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_LANDAUDIT_APP_VH', element: 'Approver' } }]
+  @EndUserText.label: 'Approver'
+  Approver;
+
+  @UI: { 
+    lineItem: [{ position: 70, importance: #HIGH, criticality: 'Status' }],
+    identification: [{ position: 70, label: 'Status' }],
+    selectionField: [{ position: 40 }]
+  }
+  @EndUserText.label: 'Status'
+    @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_LANDAUDIT_STATUS', element: 'Description' } }]
+//  ZREFX_DOV_LANDAUDIT_STATUS 
+  Status;
+
+  @UI: { 
+    lineItem: [{ position: 80, importance: #MEDIUM }],
+    identification: [{ position: 80 }],
+     selectionField: [{ position: 50 }]
+  }
+  @EndUserText.label: 'Request Date'
+  RequestDate;
+
+  @UI: { 
+    lineItem: [{ position: 90, importance: #MEDIUM }],
+    identification: [{ position: 90 }],
+     selectionField: [{ position: 60 }]
+  }
+  @EndUserText.label: 'Approved Date'
+  ApprovedDate;
+
+//  // Division & Audit Contacts
+//  @EndUserText.label: 'Division ID'
+//  DivisionId;
+//  
+  @EndUserText.label: 'Land Audit Email'
+  @UI: { 
+    lineItem: [{ position: 100, importance: #HIGH }],
+    identification: [{ position: 100, label: 'Real Estate Business Property' }]
+  } 
+   LandauditEmail;
+//  
+  @EndUserText.label: 'Land Audit Name (English)'
+  @UI: { 
+    lineItem: [{ position: 110, importance: #HIGH }],
+    identification: [{ position: 110, label: 'Real Estate Business Property' }]
+  }
+  Landauditname_En;
+  
+  @EndUserText.label: 'Land Audit Name (Arabic)'
+    @UI: { 
+    lineItem: [{ position: 120, importance: #HIGH }],
+    identification: [{ position: 120, label: 'Real Estate Business Property' }]
+  }
+  Landauditname_Ar;
+//
+//  // Requester Contacts
+//  @EndUserText.label: 'Requester Email'
+//  RequesterEmail;
+//  
+//  @EndUserText.label: 'Requester Name (English)'
+//  Requestername_En;
+//  
+//  @EndUserText.label: 'Requester Name (Arabic)'
+//  Requestername_Ar;
+//
+//  // Reviewer Contacts
+//  @EndUserText.label: 'Reviewer Email'
+//  ReviewerEmail;
+//  
+//  @EndUserText.label: 'Reviewer Name (Arabic)'
+//  Reviewername_Ar;
+//  
+//  @EndUserText.label: 'Reviewer Name (English)'
+//  Reviewername_En;
+//
+//  // Focal Point Contacts
+//  @EndUserText.label: 'Focal Point Email'
+//  Focal_Email;
+//  
+//  @EndUserText.label: 'Focal Point Name (Arabic)'
+//  FocalName_ar;
+//  
+//  @EndUserText.label: 'Focal Point Name (English)'
+//  Focalname_En;
+//
+//  // Administrative Data
+//  @UI.hidden: true
+//  @EndUserText.label: 'Last Changed At'
+//  LastChangedAt;
+//  
+//  @UI.hidden: true
+//  @EndUserText.label: 'Local Last Changed At'
+//  LocalLAstChangedAt;
+}

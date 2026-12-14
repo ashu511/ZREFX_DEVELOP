@@ -1,0 +1,57 @@
+projection;
+strict ( 2 );
+
+define behavior for ZREFX_C_JRR_REQ alias JrrRequest
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _ReInfo { create; }
+  use association _Attachments { create; }
+  use association _WorkflowInfo { create; }
+  use association _TaskAttachments { create; }
+  use association _Reminders { create; }
+}
+
+define behavior for ZREFX_C_JRR_REINFO alias ReInfo
+{
+  use update;
+  use delete;
+
+  use association _JrrRequest;
+}
+
+define behavior for ZREFX_C_JRR_ATT alias Attachments
+{
+  use update;
+  use delete;
+
+  use action downloadAttachment;
+
+  use association _JrrRequest;
+}
+
+define behavior for ZREFX_C_JRR_WF alias WorkflowInfo
+{
+  use update;
+  use delete;
+
+  use association _JrrRequest;
+}
+
+define behavior for ZREFX_C_JRR_TSKATT alias TaskAttachments
+{
+  use update;
+  use delete;
+
+  use association _JrrRequest;
+}
+
+define behavior for ZREFX_C_JRR_REM alias Reminders
+{
+  use update;
+  use delete;
+
+  use association _JrrRequest;
+}

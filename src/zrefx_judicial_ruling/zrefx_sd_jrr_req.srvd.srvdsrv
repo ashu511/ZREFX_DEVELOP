@@ -1,0 +1,20 @@
+@EndUserText.label: 'Judicial Rulings Service Definition'
+define service ZREFX_SD_JRR_REQ {
+  expose ZREFX_C_JRR_REQ       as JrrRequest;
+  expose ZREFX_C_JRR_REINFO    as ReInfo;
+  expose ZREFX_C_JRR_ATT       as Attachments;
+  expose ZREFX_C_JRR_WF        as WorkflowInfo;
+  expose ZREFX_C_JRR_TSKATT    as TaskAttachments;
+  expose ZREFX_C_JRR_REM       as Reminders;
+  expose ZREFX_I_JRR_CONFIGS   as Configs;
+  expose ZREFX_I_JRR_REINFO_VH as ReInfoVH;
+  expose ZREFX_I_JRR_CAT       as RulingCatVH;
+  expose ZREFX_I_JRR_PRIO      as PriorityVH;
+  expose ZREFX_I_JRR_CSTAT     as CaseStatusVH;
+  expose ZREFX_I_JRR_OUTCOME   as CaseOutcomeVH;
+  expose ZREFX_I_JRR_SETTLE    as LossSettleVH;
+  expose ZREFX_DOV_CITY        as CityVH;
+  expose ZREFX_DOV_STATUS      as StatusVH;
+  expose ZREFX_I_JRR_CLMTYP    as ClaimTypeVH;
+  expose ZREFX_I_JRR_RULSTS    as RulingStatusVH;
+}

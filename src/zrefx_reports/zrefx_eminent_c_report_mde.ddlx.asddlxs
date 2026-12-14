@@ -1,0 +1,361 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Eminent Domain Report',
+    typeNamePlural: 'Eminent Domain Reports',
+    title: { type: #STANDARD, value: 'RequestId' }
+  }
+}
+annotate entity ZREFX_EMINENT_C_REPORT with
+{
+
+
+  @EndUserText.label: 'Request ID'
+  @UI: { lineItem: [ { position: 10, label: 'Request ID'  } ],
+  identification: [{ position: 10, label: 'Request ID' }],
+  selectionField: [ { position: 10 } ]
+       }
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_ID_VH', element: 'RequestId' } }]
+
+  RequestId;
+
+  @UI.lineItem: [{ position: 20 }]
+  @UI.identification: [{ position: 20 }]
+  @EndUserText.label: 'Status'
+  @UI.selectionField: [{ position: 20 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  StatusDescription;
+
+  @UI.lineItem: [{ position: 30 }]
+  @UI.identification: [{ position: 30 }]
+  @EndUserText.label: 'Request Date'
+  @UI.selectionField: [{ position: 20 }]
+  RequestDate;
+
+  @UI.lineItem: [{ position: 40 }]
+  @UI.identification: [{ position: 40 }]
+  @EndUserText.label: 'EMD Type'
+  @UI.selectionField: [{ position: 30 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_I_EMD_TYPE', element: 'EmdTypeDesc' } }]
+  EmdTypeDesc;
+
+
+  @UI.lineItem: [{ position: 50 }]
+  @UI.identification: [{ position: 50 }]
+  @EndUserText.label: 'No Suitable Land 123' 
+  NoSuitableLand;
+
+  @UI.lineItem: [{ position: 60 }]
+  @UI.identification: [{ position: 60 }]
+  @EndUserText.label: 'Proposal Rejected 456'
+  ProposalRejected;
+
+  @UI.lineItem: [{ position: 70 }]
+  @UI.identification: [{ position: 70 }]
+  @EndUserText.label: 'WBS Project No'
+  @UI.selectionField: [{ position: 40 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_WBS_VH', element: 'WbsProjectNo' } }]
+  WbsProjectNo;
+
+  @UI.lineItem: [{ position: 80 }]
+  @UI.identification: [{ position: 80 }]
+  @EndUserText.label: 'Stage Gate Project No'
+  @UI.selectionField: [{ position: 50 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_STAGE_VH', element: 'StageGateProjectNo' } }]
+  StageGateProjectNo;
+
+  @UI.lineItem: [{ position: 90 }]
+  @UI.identification: [{ position: 90 }]
+  @EndUserText.label: 'SE Request No'
+  SeReqNo;
+
+  @UI.lineItem: [{ position: 100 }]
+  @UI.identification: [{ position: 100 }]
+  @EndUserText.label: 'SE Request Status'
+  SeReqStatus;
+
+  @UI.lineItem: [{ position: 110 }]
+  @UI.identification: [{ position: 110 }]
+  @EndUserText.label: 'SE Rejection Reason'
+  SeRejReason;
+
+  @UI.lineItem: [{ position: 120 }]
+  @UI.identification: [{ position: 120 }]
+  @EndUserText.label: 'Govt Request No'
+  @UI.selectionField: [{ position: 60 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_NS_VH', element: 'GovReqNo' } }]
+  GovReqNo;
+
+  @UI.lineItem: [{ position: 130 }]
+  @UI.identification: [{ position: 130 }]
+  @EndUserText.label: 'Govt Request Status'
+  GovReqStatus;
+
+  @UI.lineItem: [{ position: 140 }]
+  @UI.identification: [{ position: 140 }]
+  @EndUserText.label: 'Govt Rejection Reason'
+  GovRejReason;
+
+  @UI.lineItem: [{ position: 150 }]
+  @UI.identification: [{ position: 150 }]
+  @EndUserText.label: 'ROW Request No'
+  @UI.selectionField: [{ position: 70 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_ROW_VH', element: 'RowReqNo' } }]
+  RowReqNo;
+
+  @UI.lineItem: [{ position: 160 }]
+  @UI.identification: [{ position: 160 }]
+  @EndUserText.label: 'ROW Request Status'
+  RowReqStatus;
+
+  @UI.lineItem: [{ position: 170 }]
+  @UI.identification: [{ position: 170 }]
+  @EndUserText.label: 'ROW Rejection Reason'
+  RowRejReason;
+
+  @UI.lineItem: [{ position: 180 }]
+  @UI.identification: [{ position: 180 }]
+  @EndUserText.label: 'Remarks'
+  Remarks;
+
+  @UI.lineItem: [{ position: 190 }]
+  @UI.identification: [{ position: 190 }]
+  @EndUserText.label: 'Requesting Org Code'
+  ReqOrgCode;
+
+  @UI.lineItem: [{ position: 200 }]
+  @UI.identification: [{ position: 200 }]
+  @EndUserText.label: 'Requesting Org Description'
+  ReqOrgDesc;
+
+  @UI.lineItem: [{ position: 210 }]
+  @UI.identification: [{ position: 210 }]
+  @EndUserText.label: 'Project Name'
+  ProjectName;
+
+  @UI.lineItem: [{ position: 220 }]
+  @UI.identification: [{ position: 220 }]
+  @EndUserText.label: 'Project Name (Arabic)'
+  ProjectNameAr;
+
+  @UI.lineItem: [{ position: 230 }]
+  @UI.identification: [{ position: 230 }]
+  @EndUserText.label: 'Project Start Date'
+  ProjectStartDate;
+
+  @UI.lineItem: [{ position: 240 }]
+  @UI.identification: [{ position: 240 }]
+  @EndUserText.label: 'Project End Date'
+  ProjectEndDate;
+
+  @UI.lineItem: [{ position: 250 }]
+  @UI.identification: [{ position: 250 }]
+  @EndUserText.label: 'Hijri Start Date'
+  HijriStartDate;
+
+  @UI.lineItem: [{ position: 260 }]
+  @UI.identification: [{ position: 260 }]
+  @EndUserText.label: 'Hijri End Date'
+  HijriEndDate;
+
+  @UI.lineItem: [{ position: 270 }]
+  @UI.identification: [{ position: 270 }]
+  @EndUserText.label: 'Planned Completion Date'
+  PlannedCompletionDate;
+
+  @UI.lineItem: [{ position: 280 }]
+  @UI.identification: [{ position: 280 }]
+  @EndUserText.label: 'Actual Completion Date'
+  ActualCompletionDate;
+
+  @UI.lineItem: [{ position: 290 }]
+  @UI.identification: [{ position: 290 }]
+  @EndUserText.label: 'Project Budget Year'
+  ProjectBudgetYear;
+
+  @UI.lineItem: [{ position: 300 }]
+  @UI.identification: [{ position: 300 }]
+  @EndUserText.label: 'Project Approval Year'
+  ProjectApprovalYear;
+
+  @UI.lineItem: [{ position: 310 }]
+  @UI.identification: [{ position: 310 }]
+  @EndUserText.label: 'Currency'
+  Currency;
+
+  @UI.lineItem: [{ position: 320 }]
+  @UI.identification: [{ position: 320 }]
+  @EndUserText.label: 'Station Type'
+  StationType;
+
+  @UI.lineItem: [{ position: 330 }]
+  @UI.identification: [{ position: 330 }]
+  @EndUserText.label: 'Capacity (MVA)'
+  CapacityMva;
+
+  @UI.lineItem: [{ position: 340 }]
+  @UI.identification: [{ position: 340 }]
+  @EndUserText.label: 'Voltage (KV)'
+  VoltageKv;
+
+  @UI.lineItem: [{ position: 350 }]
+  @UI.identification: [{ position: 350 }]
+  @EndUserText.label: 'Cable Length (Km)'
+  CableLengthKm;
+
+  @UI.lineItem: [{ position: 360 }]
+  @UI.identification: [{ position: 360 }]
+  @EndUserText.label: 'Requested Width (M)'
+  WidthMRequested;
+
+  @UI.lineItem: [{ position: 370 }]
+  @UI.identification: [{ position: 370 }]
+  @EndUserText.label: 'Requested Length (M)'
+  LengthMRequested;
+
+  @UI.lineItem: [{ position: 380 }]
+  @UI.identification: [{ position: 380 }]
+  @EndUserText.label: 'Requested Area (Sqm)'
+  AreaSqmRequested;
+
+  @UI.lineItem: [{ position: 390 }]
+  @UI.identification: [{ position: 390 }]
+  @EndUserText.label: 'GIS Project ID'
+  GisProjectId;
+
+  @UI.lineItem: [{ position: 400 }]
+  @UI.identification: [{ position: 400 }]
+  @EndUserText.label: 'Request Purpose'
+  Requestpurpose;
+
+  @UI.lineItem: [{ position: 410 }]
+  @UI.identification: [{ position: 410 }]
+  @EndUserText.label: 'Business Justification'
+  Businessjustification;
+
+  @UI.lineItem: [{ position: 420 }]
+  @UI.identification: [{ position: 420 }]
+  @EndUserText.label: 'City'
+  @UI.selectionField: [{ position: 80 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
+  City;
+
+  @UI.lineItem: [{ position: 430 }]
+  @UI.identification: [{ position: 430 }]
+  @EndUserText.label: 'Other City'
+  @UI.selectionField: [{ position: 90 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_OTHER_CITY_VH', element: 'othercity' } }]
+  OtherCity;
+
+  @UI.lineItem: [{ position: 440 }]
+  @UI.identification: [{ position: 440 }]
+  @EndUserText.label: 'Confirm Information'
+  ConfirmInformation;
+
+  @UI.lineItem: [{ position: 450 }]
+  @UI.identification: [{ position: 450 }]
+  @EndUserText.label: 'Confirm Eligibility'
+  ConfirmEligibility;
+
+  @UI.lineItem: [{ position: 460 }]
+  @UI.identification: [{ position: 460 }]
+  @EndUserText.label: 'Consent Date'
+  ConsentDate;
+
+  @UI.lineItem: [{ position: 470 }]
+  @UI.identification: [{ position: 470 }]
+  @EndUserText.label: 'Government Authority'
+  GovtAuthority;
+
+  @UI.lineItem: [{ position: 480 }]
+  @UI.identification: [{ position: 480 }]
+  @EndUserText.label: 'GIS Location'
+  GisLocation;
+
+  @UI.lineItem: [{ position: 490 }]
+  @UI.identification: [{ position: 490 }]
+  @EndUserText.label: 'RE Div Org'
+  @UI.selectionField: [{ position: 100 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_RE_DIV_ORG_VH', element: 're_division_org' } }]
+  REDivOrg;
+
+  @UI.lineItem: [{ position: 500 }]
+  @UI.identification: [{ position: 500 }]
+  @EndUserText.label: 'RE Div Org Text'
+  REDivOrgText;
+
+  @UI.lineItem: [{ position: 510 }]
+  @UI.identification: [{ position: 510 }]
+  @EndUserText.label: 'RE Div Org Text (Arabic)'
+  REDivOrgTextAr;
+
+  @UI.lineItem: [{ position: 520 }]
+  @UI.identification: [{ position: 520 }]
+  @EndUserText.label: 'Root Initiator ID'
+  RootInitiatorId;
+
+  @UI.lineItem: [{ position: 530 }]
+  @UI.identification: [{ position: 530 }]
+  @EndUserText.label: 'Root Initiator Org'
+  RootInitiatorOrg;
+
+  @UI.lineItem: [{ position: 540 }]
+  @UI.identification: [{ position: 540 }]
+  @EndUserText.label: 'Initiator ID'
+  @UI.selectionField: [{ position: 110 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_PRE_INITIATOR_VH', element: 'InitiatorId' } }]
+  
+  InitiatorId;
+
+  @UI.lineItem: [{ position: 550 }]
+  @UI.identification: [{ position: 550 }]
+  @EndUserText.label: 'Initiator Organization'
+  @UI.selectionField: [{ position: 120 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_EMINENT_INIT_ORG_VH', element: 'initiatororganization' } }]
+  InitiatorOrganization;
+
+  @UI.lineItem: [{ position: 560 }]
+  @UI.identification: [{ position: 560 }]
+  @EndUserText.label: 'Initiator Org Text'
+  InitiatorOrgTxt;
+
+  @UI.lineItem: [{ position: 570 }]
+  @UI.identification: [{ position: 570 }]
+  @EndUserText.label: 'Initiator Org Text (Arabic)'
+  InitiatorOrgTxtAr;
+
+  @UI.lineItem: [{ position: 580 }]
+  @UI.identification: [{ position: 580 }]
+  @EndUserText.label: 'Initiator Full Name'
+  InitiatorFullName;
+
+  @UI.lineItem: [{ position: 590 }]
+  @UI.identification: [{ position: 590 }]
+  @EndUserText.label: 'Initiator Full Name (Arabic)'
+  InitiatorFullNameAr;
+
+  @UI.lineItem: [{ position: 600 }]
+  @UI.identification: [{ position: 600 }]
+  @EndUserText.label: 'Employee Number'
+  EmployeeNumber;
+
+  @UI.lineItem: [{ position: 610 }]
+  @UI.identification: [{ position: 610 }]
+  @EndUserText.label: 'Email Address'
+  EmailAddress;
+
+  @UI.lineItem: [{ position: 620 }]
+  @UI.identification: [{ position: 620 }]
+  @EndUserText.label: 'Contact Number'
+  ContactNumber;
+
+  @UI.lineItem: [{ position: 630 }]
+  @UI.identification: [{ position: 630 }]
+  @EndUserText.label: 'Created By'
+  CreatedBy;
+
+  @UI.lineItem: [{ position: 640 }]
+  @UI.identification: [{ position: 640 }]
+  @EndUserText.label: 'Created At'
+  CreatedAt;
+}

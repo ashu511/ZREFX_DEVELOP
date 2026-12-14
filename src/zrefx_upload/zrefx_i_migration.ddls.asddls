@@ -5,6 +5,7 @@ define root view entity ZREFX_I_MIGRATION
   as select from zrefx_mig_job
   composition [0..*] of ZREFX_I_MIG_S_COMP as _ComplaintsItems
   composition [0..*] of ZREFX_I_MIG_S_CLM  as _ClaimsItems
+  composition [0..*] of ZREFX_I_MIG_S_LREQ as _LandReqItems
   association [0..1] to ZREFX_VH_TARGETS   as _TargetVH on $projection.TargetObject = _TargetVH.Value
 {
   key job_uuid                               as JobUuid,
@@ -36,10 +37,12 @@ define root view entity ZREFX_I_MIGRATION
       // --- Dynamic Tab Visibility Flags ---
       hide_complaints                        as HideComplaints,
       hide_claims                            as HideClaims,
+      hide_landreq                           as HideLandReq,
       // -------------------------------------------
 
       _ComplaintsItems,
       _ClaimsItems,
+      _LandReqItems,
       _TargetVH
 
 }

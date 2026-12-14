@@ -351,7 +351,8 @@ ENDCLASS.
 
 
 
-CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
+CLASS ZCL_REFX_BGPF_COMPNS_SBPA IMPLEMENTATION.
+
 
   METHOD if_bgmc_op_single~execute.
     " =======================================================================
@@ -477,5 +478,4 @@ CLASS zcl_refx_bgpf_compns_sbpa IMPLEMENTATION.
     mv_submittedby    = submittedby.
     gs_context-compensationid = requestid.
   ENDMETHOD.
-
 ENDCLASS.

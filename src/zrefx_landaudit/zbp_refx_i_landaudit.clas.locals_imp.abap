@@ -1,3 +1,129 @@
+CLASS lhc_lndworkflowinfo DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS updateParentStatus FOR DETERMINE ON MODIFY
+      keys FOR LNDWorkflowInfo~updateParentStatus.
+    METHODS calculateStepNumber FOR DETERMINE ON MODIFY
+      keys FOR LNDWorkflowInfo~calculateStepNumber.
+
+ENDCLASS.
+
+CLASS lhc_lndworkflowinfo IMPLEMENTATION.
+
+  METHOD updateParentStatus.
+    " 1. Read the newly created Workflow Info records from the RAP Buffer
+    READ ENTITIES OF zrefx_i_landaudit IN LOCAL MODE
+      ENTITY LNDWorkflowInfo
+      FIELDS ( LandAuditId CurrentStatus DecisionOutcome ) WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_wf_logs).
+
+    DATA lt_parent_update TYPE TABLE FOR UPDATE zrefx_i_landaudit.
+
+    " 2. Evaluate the SBPA payload and determine the new parent status
+    LOOP AT lt_wf_logs INTO DATA(ls_wf_log).
+
+      DATA lv_new_parent_status TYPE string.
+      CLEAR lv_new_parent_status.
+
+      " Check if SBPA sent a final state (Rejection)
+      IF ls_wf_log-CurrentStatus = 'REJECTED' OR ls_wf_log-CurrentStatus = 'REJECT'
+         OR ls_wf_log-DecisionOutcome = 'REJECTED' OR ls_wf_log-DecisionOutcome = 'REJECT'.
+
+        " Update this string to your exact ROW Rejection Status code (e.g., 'REJT' or '04')
+        lv_new_parent_status = 'REJECTED'.
+        lv_new_parent_status = '03'.
+        " Check if SBPA sent a final state (Approval)
+      ELSEIF ls_wf_log-CurrentStatus = 'COMPLETED' OR ls_wf_log-DecisionOutcome = 'COMPLETED'.
+           "  OR ls_wf_log-DecisionOutcome = 'APPROVED'.
+
+        " Update this string to your exact ROW Approval Status code (e.g., 'APPR' or '03')
+        lv_new_parent_status = '04'.
+
+      ENDIF.
+
+      " Queue the parent for an update if a final state was reached
+      IF lv_new_parent_status IS NOT INITIAL.
+        APPEND VALUE #( %tky       = VALUE #( LandAuditId = ls_wf_log-LandAuditId )
+                        Status = lv_new_parent_status
+                        ApprovedDate = cl_abap_context_info=>get_system_date( )
+                        Approver     = ls_wf_log-CurrentOwner
+                        ) TO lt_parent_update.
+      ENDIF.
+    ENDLOOP.
+
+    " 3. Remove duplicates (in case SBPA posted multiple logs simultaneously for the same request)
+    IF lt_parent_update IS NOT INITIAL.
+      SORT lt_parent_update BY %tky-LandAuditId.
+      DELETE ADJACENT DUPLICATES FROM lt_parent_update COMPARING %tky-LandAuditId.
+    ENDIF.
+
+    " 4. Update the Parent GL Request using LOCAL MODE (bypasses UI read-only locks)
+    IF lt_parent_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zrefx_i_landaudit IN LOCAL MODE
+        ENTITY LandAudit
+        UPDATE FIELDS ( Status ApprovedDate Approver ) WITH lt_parent_update.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD calculateStepNumber.
+      " 1. Read keys of target workflow entities
+    READ ENTITIES OF zrefx_i_landaudit IN LOCAL MODE
+      ENTITY LNDWorkflowInfo
+        FIELDS ( LandAuditId StepCount )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_wf_items).
+
+    " Filter out records that already have a StepNumber assigned
+    DELETE lt_wf_items WHERE StepCount IS NOT INITIAL.
+    IF lt_wf_items IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " Extract distinct parent CompensationIds
+    DATA(lt_parents) = lt_wf_items.
+    SORT lt_parents BY LandAuditId.
+    DELETE ADJACENT DUPLICATES FROM lt_parents COMPARING LandAuditId.
+
+    IF lt_parents IS NOT INITIAL.
+
+      SELECT db~land_audit_id , MAX( CAST( db~stepcount AS INT4 ) ) AS max_step " MAX( db~stepcount ) AS max_step
+        FROM zrefx_wf_lnd AS db
+        INNER JOIN @lt_parents AS parents
+          ON db~land_audit_id = parents~LandAuditId
+        GROUP BY db~land_audit_id
+        INTO TABLE @DATA(lt_max_steps).
+
+      " 3. Calculate and modify new step numbers
+      DATA lt_update TYPE TABLE FOR UPDATE zrefx_i_landaudit\\LNDWorkflowInfo.
+
+      LOOP AT lt_parents INTO DATA(ls_parent).
+        " Find existing max step for this parent
+        READ TABLE lt_max_steps WITH KEY land_audit_id = ls_parent-LandAuditId INTO DATA(ls_max).
+        DATA(lv_current_step) = COND i( WHEN sy-subrc = 0 THEN ls_max-max_step ELSE 0 ).
+
+        " Loop over new/unassigned entries for this parent and assign incremental numbers
+        LOOP AT lt_wf_items ASSIGNING FIELD-SYMBOL(<fs_wf>) WHERE LandAuditId = ls_parent-LandAuditId.
+          lv_current_step += 1.
+
+          APPEND VALUE #( %tky       = <fs_wf>-%tky
+                        StepCount    = lv_current_step ) TO lt_update.
+        ENDLOOP.
+      ENDLOOP.
+
+      " 4. Update memory with new step numbers
+      IF lt_update IS NOT INITIAL.
+        MODIFY ENTITIES OF zrefx_i_landaudit IN LOCAL MODE
+          ENTITY LNDWorkflowInfo
+            UPDATE FIELDS ( StepCount )
+            WITH lt_update.
+      ENDIF.
+    ENDIF.
+  ENDMETHOD.
+
+ENDCLASS.
+
 CLASS lhc_landattachment DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
   PRIVATE SECTION.
@@ -42,10 +168,11 @@ CLASS lhc_landattachment IMPLEMENTATION.
           lv_documentid TYPE string.
 
     " Fetch the Repository ID from your newly built Config Table
-    SELECT SINGLE config_value
-      FROM zrefx_btp_config
-      WHERE object_id = 'repository_id'
-      INTO @lv_repo_id.
+*    SELECT SINGLE config_value
+*      FROM zrefx_btp_config
+*      WHERE object_id = 'repository_id'
+*      INTO @lv_repo_id.
+  lv_repo_id = zcl_refx_landaudit_config=>get_instance( )->get_dms_repository_id( ).
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
 

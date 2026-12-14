@@ -1,0 +1,75 @@
+projection;
+strict ( 2 );
+
+define behavior for ZREFX_C_SRV_REQ alias SrvRequest
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _Attachments { create; }
+  use association _WorkflowInfo { create; }
+  use association _LandDetails { create; }
+  use association _SiteVisits { create; }
+  use association _CommitteeMembers { create; }
+  use association _TaskAttachments { create; }
+  use association _FacComponents { create; }
+}
+
+define behavior for ZREFX_C_SRV_ATT alias Attachments
+{
+  use update;
+  use delete;
+
+  use action downloadAttachment;
+
+  use association _SrvRequest;
+}
+
+define behavior for ZREFX_C_SRV_WF alias WorkflowInfo
+{
+  use update;
+  use delete;
+
+  use association _SrvRequest;
+}
+
+define behavior for ZREFX_C_SRV_LAND alias LandDetails
+{
+  use update;
+  use delete;
+
+  use association _SrvRequest;
+}
+
+define behavior for ZREFX_C_SRV_SV alias SiteVisits
+{
+  use update;
+  use delete;
+
+  use association _SrvRequest;
+}
+
+define behavior for ZREFX_C_SRV_CMTEE alias CommitteeMembers
+{
+  use update;
+  use delete;
+
+  use association _SrvRequest;
+}
+
+define behavior for ZREFX_C_SRV_TSKATT alias TaskAttachments
+{
+  use update;
+  use delete;
+
+  use association _SrvRequest;
+}
+
+define behavior for ZREFX_C_SRV_FACCMP alias FacComponents
+{
+  use update;
+  use delete;
+
+  use association _SrvRequest;
+}

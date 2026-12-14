@@ -133,9 +133,9 @@ with additional save
   delete;
   field ( readonly ) LogUuid, LandAuditId;
   association _LandAudit;
-  //  determination updateParentStatus on modify { create; }
-  //  determination calculateStepNumber on modify { create; }
-  //  determination updateStepCount on modify { update; }
+  determination updateParentStatus on modify { create; }
+  determination calculateStepNumber on modify { create; }
+ //   determination updateStepCount on modify { update; }
   mapping for zrefx_wf_lnd
     {
       LandAuditId       = land_audit_id;

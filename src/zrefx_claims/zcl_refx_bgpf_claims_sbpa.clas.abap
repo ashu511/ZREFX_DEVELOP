@@ -77,7 +77,7 @@ ENDCLASS.
 
 
 
-CLASS zcl_refx_bgpf_claims_sbpa IMPLEMENTATION.
+CLASS ZCL_REFX_BGPF_CLAIMS_SBPA IMPLEMENTATION.
 
 
   METHOD if_bgmc_op_single~execute.

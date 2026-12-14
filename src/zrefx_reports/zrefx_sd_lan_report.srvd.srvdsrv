@@ -1,0 +1,6 @@
+@EndUserText.label: 'Land Audit report'
+define service ZREFX_SD_LAN_REPORT {
+  expose ZREFX_C_LAND_REP;
+  expose ZREFX_C_LANDAUDIT_REP;
+  expose ZREFX_C_LAND_ATT_REP;
+}

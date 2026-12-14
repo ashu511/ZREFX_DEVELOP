@@ -17,10 +17,11 @@ authorization master ( global )
 
   // Make system fields read-only
   field ( readonly ) Status, StatusCriticality, CreatedAt, CreatedBy, LastChangedAt;
-  field ( readonly ) HideComplaints, HideClaims, TemplateContent, TemplateMime, TemplateName;
+  field ( readonly ) HideComplaints, HideClaims, HideLandReq, TemplateContent, TemplateMime, TemplateName;
 
   association _ComplaintsItems { create; with draft; }
   association _ClaimsItems { create; with draft; }
+  association _LandReqItems { create; with draft; }
 
   // AUTOMATED DETERMINATIONS
   determination parseExcel on modify { create; field FileContent, TargetObject; }
@@ -29,10 +30,13 @@ authorization master ( global )
   // --- INTERFACE SIDE EFFECTS ---
   side effects
   {
-    field TargetObject affects field HideComplaints, field HideClaims, field Status, field StatusCriticality,
+    field TargetObject affects field HideComplaints, field HideClaims, field HideLandReq,
+        field Status, field StatusCriticality,
         field TemplateContent, field TemplateName, field TemplateMime, field FileContent,
-        entity _ComplaintsItems, entity _ClaimsItems;
-    field FileContent affects entity _ComplaintsItems, entity _ClaimsItems, field Status, field StatusCriticality;
+        entity _ComplaintsItems, entity _ClaimsItems, entity _LandReqItems;
+    field FileContent affects field HideComplaints, field HideClaims, field HideLandReq,
+        entity _ComplaintsItems, entity _ClaimsItems, entity _LandReqItems,
+        field Status, field StatusCriticality;
   }
 
   draft action ( features : instance ) Edit;
@@ -55,6 +59,7 @@ authorization master ( global )
       LastChangedAt   = last_changed_at;
       HideComplaints  = hide_complaints;
       HideClaims      = hide_claims;
+      HideLandReq     = hide_landreq;
       TemplateContent = template_content;
       TemplateMime    = template_mime;
       TemplateName    = template_name;
@@ -145,5 +150,71 @@ authorization dependent by _Job
       Detaileddescription  = detaileddescription;
       Claimamount          = claimamount;
       Claimcurrency        = claimcurrency;
+    }
+}
+
+define behavior for ZREFX_I_MIG_S_LREQ alias LandReqItems
+persistent table zrefx_mig_s_lreq
+draft table zrefx_mg_lreq_d
+lock dependent by _Job
+authorization dependent by _Job
+{
+  update ( features : global );
+  delete ( features : global );
+  field ( readonly, numbering : managed ) ItemUuid;
+  field ( readonly ) JobUuid;
+  association _Job { with draft; }
+
+  // --- MAPPING ---
+  mapping for zrefx_mig_s_lreq
+    {
+      ItemUuid                 = item_uuid;
+      JobUuid                  = job_uuid;
+      RequestId                = request_id;
+      Requestdate              = requestdate;
+      Requesttype              = requesttype;
+      Statuscode               = statuscode;
+      Status                   = status;
+      Requestdescription       = requestdescription;
+      Requestpurpose           = requestpurpose;
+      Businessjustification    = businessjustification;
+      Priority                 = priority;
+      Sourcesubsidiary         = sourcesubsidiary;
+      Sourcedepartment         = sourcedepartment;
+      Requestor                = requestor;
+      Initiatedbyrole          = initiatedbyrole;
+      Previousrequestno        = previousrequestno;
+      Companycode              = companycode;
+      Businessarea             = businessarea;
+      Profitcenter             = profitcenter;
+      Costcenter               = costcenter;
+      Projectname              = projectname;
+      Projectname_A            = projectname_a;
+      Wbsprojectno             = wbsprojectno;
+      Stagegateprojectno       = stagegateprojectno;
+      Externalprojectaccountno = externalprojectaccountno;
+      Projectbudgetyear        = projectbudgetyear;
+      Projectapprovalyear      = projectapprovalyear;
+      Projectcostsar           = projectcostsar;
+      Projectstartdate         = projectstartdate;
+      Projectenddate           = projectenddate;
+      Hijristartdate           = hijristartdate;
+      Hijrienddate             = hijrienddate;
+      Plancompletiondate       = plancompletiondate;
+      Actualcompletiondate     = actualcompletiondate;
+      Stationtype              = stationtype;
+      Voltagekv                = voltagekv;
+      Capacitymva              = capacitymva;
+      Cablelengthkm            = cablelengthkm;
+      Facilitytype             = facilitytype;
+      Landcategory             = landcategory;
+      Widthmrequested          = widthmrequested;
+      Lengthmrequested         = lengthmrequested;
+      Areasqmrequested         = areasqmrequested;
+      Gislocationlink          = gislocationlink;
+      Gisprojectid             = gisprojectid;
+      Requestorcomments        = requestorcomments;
+      Additionalcomments       = additionalcomments;
+      Department               = department;
     }
 }

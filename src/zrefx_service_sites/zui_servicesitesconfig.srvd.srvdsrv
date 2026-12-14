@@ -1,0 +1,5 @@
+@ObjectModel.leadingEntity.name: 'ZC_ServiceSitesConfigD_S'
+define service ZUI_SERVICESITESCONFIG {
+  expose ZC_SERVICESITESCONFIGD_S as ServiceSitesConfAll;
+  expose ZC_SERVICESITESCONFIG as ServiceSitesConfig;
+}

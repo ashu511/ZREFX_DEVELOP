@@ -1,0 +1,5 @@
+@EndUserText.label: 'SD for Eminent Domain'
+define service ZREFX_SD_EMINENT_REPORT {
+  expose ZREFX_EMINENT_C_REPORT;
+  expose ZREFX_EMINENT_CITY_VH;
+}

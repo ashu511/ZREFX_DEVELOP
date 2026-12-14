@@ -39,6 +39,8 @@ define root view entity ZREFX_I_EMD_REQ
       row_req_no              as RowReqNo,
       row_req_status          as RowReqStatus,
       row_rej_reason          as RowRejReason,
+      
+      jud_req_no              as JudReqNo,
 
       remarks                 as Remarks,
 

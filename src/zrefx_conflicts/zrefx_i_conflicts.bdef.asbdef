@@ -1,0 +1,146 @@
+managed implementation in class zbp_refx_i_conflicts unique;
+strict ( 2 );
+define behavior for ZREFX_I_CONFLICTS alias Conflicts
+persistent table zrefx_conflicts
+lock master
+authorization master ( global )
+etag master LocalLastChangedAt
+late numbering
+with additional save
+{
+  create;
+  update;
+  delete;
+
+  association _Attachments { create; }
+  association _WorkflowLogs { create; }
+
+  field ( readonly ) RequestId;
+  field ( readonly ) CreatedAt, CreatedBy, LastChangedAt, LastChangedBy, LocalLastChangedAt;
+
+  mapping for zrefx_conflicts
+    {
+      RequestId          = request_id;
+      Status             = status;
+      EmpId              = emp_id;
+      EmpName            = emp_name;
+      Email              = email;
+      Department         = department;
+      OrgCode            = org_code;
+      ReqSource          = req_source;
+      ConflictDate       = conflict_date;
+      ReqEntity          = req_entity;
+      ReqRefNum          = req_ref_num;
+      Priority           = priority;
+      ReqTitleEn         = req_title_en;
+      ReqTitleAr         = req_title_ar;
+      AddComments        = add_comments;
+      Description        = description;
+      ClearancePurpose   = clearance_purpose;
+      TypeOfStudy        = type_of_study;
+      LandOwnership      = land_ownership;
+      LandClassification = land_classification;
+      SearchLocation     = search_location;
+      RequestedArea      = requested_area;
+      Location           = location;
+      TitleDeedNum       = title_deed_num;
+      GisCoordinates     = gis_coordinates;
+      ProjAreaRef        = proj_area_ref;
+      ChkSecOwned        = chk_sec_owned;
+      ChkExistProj       = chk_exist_proj;
+      ChkRowVerif        = chk_row_verif;
+      ChkTransAsset      = chk_trans_asset;
+      ChkEminentDomain   = chk_eminent_domain;
+      ChkDistAsset       = chk_dist_asset;
+      ChkGisConflict     = chk_gis_conflict;
+      ChkGenAsset        = chk_gen_asset;
+      ChkOthers          = chk_others;
+      ChkNatGrid         = chk_nat_grid;
+      ChkAccuracy        = chk_accuracy;
+      ChkDocsAttached    = chk_docs_attached;
+      DeclarationDate    = declaration_date;
+      CreatedBy          = created_by;
+      CreatedAt          = created_at;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}
+
+define behavior for ZREFX_I_CONF_ATT alias Attachments
+persistent table zrefx_conf_att
+lock dependent by _Conflicts
+authorization dependent by _Conflicts
+etag master Locallastchangedat
+late numbering
+with additional save
+{
+  update;
+  delete;
+
+  association _Conflicts;
+
+  field ( readonly ) RequestId;
+  field ( readonly ) AttachmentId;
+  field ( readonly ) CreatedAt, CreatedBy, Lastchangedat, Locallastchangedat;
+
+
+  action updateDmsId parameter ZREFX_A_DMS_UPD_COM_OUT result [1] $self;
+
+  static action download
+    parameter ZREFX_A_DMS_COM_DOW_IN
+    result [1] ZREFX_A_DMS_COM_DOW_OUT;
+
+  mapping for zrefx_conf_att
+    {
+      RequestId          = request_id;
+      AttachmentId       = attachment_id;
+      Dmsid              = dmsid;
+      Documenttype       = documenttype;
+      Documentname       = documentname;
+      Category           = category;
+      Filename           = filename;
+      Mimetype           = mimetype;
+      Mediatype          = mediatype;
+      Content            = content;
+      Notes              = notes;
+      CreatedBy          = created_by;
+      CreatedAt          = created_at;
+      Lastchangedat      = lastchangedat;
+      Locallastchangedat = locallastchangedat;
+    }
+}
+
+define behavior for ZREFX_I_CONF_WF alias WorkflowLogs
+persistent table zrefx_conf_wf
+lock dependent by _Conflicts
+authorization dependent by _Conflicts
+late numbering
+with additional save
+{
+  update;
+  delete;
+
+  association _Conflicts;
+
+  field ( readonly ) RequestId;
+  field ( readonly ) LogUuid;
+
+  mapping for zrefx_conf_wf
+    {
+      RequestId         = request_id;
+      LogUuid           = log_uuid;
+      WfInstanceId      = wf_instance_id;
+      Stepcount         = stepcount;
+      Approvalstep      = approvalstep;
+      Approvalstepdesc  = approvalstepdesc;
+      ApproverEmail     = approver_email;
+      CurrentStatus     = current_status;
+      CurrentOwner      = current_owner;
+      Currentownerdesig = currentownerdesig;
+      OrganizationField = organization_field;
+      Comments          = comments;
+      Submissiondate    = submissiondate;
+      DecisionOutcome   = decision_outcome;
+    }
+}

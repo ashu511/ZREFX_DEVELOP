@@ -1,0 +1,58 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Land Request Staging Projection'
+@Metadata.allowExtensions: true
+define view entity ZREFX_C_MIG_S_LREQ
+  as projection on ZREFX_I_MIG_S_LREQ
+{
+  key ItemUuid,
+      JobUuid,
+      RequestId,
+      Requestdate,
+      Requesttype,
+      Statuscode,
+      Status,
+      Requestdescription,
+      Requestpurpose,
+      Businessjustification,
+      Priority,
+      Sourcesubsidiary,
+      Sourcedepartment,
+      Requestor,
+      Initiatedbyrole,
+      Previousrequestno,
+      Companycode,
+      Businessarea,
+      Profitcenter,
+      Costcenter,
+      Projectname,
+      Projectname_A,
+      Wbsprojectno,
+      Stagegateprojectno,
+      Externalprojectaccountno,
+      Projectbudgetyear,
+      Projectapprovalyear,
+      Projectcostsar,
+      Projectstartdate,
+      Projectenddate,
+      Hijristartdate,
+      Hijrienddate,
+      Plancompletiondate,
+      Actualcompletiondate,
+      Stationtype,
+      Voltagekv,
+      Capacitymva,
+      Cablelengthkm,
+      Facilitytype,
+      Landcategory,
+      Widthmrequested,
+      Lengthmrequested,
+      Areasqmrequested,
+      Gislocationlink,
+      Gisprojectid,
+      Requestorcomments,
+      Additionalcomments,
+      Department,
+
+      /* Associations */
+      _Job : redirected to parent ZREFX_C_MIGRATION
+}

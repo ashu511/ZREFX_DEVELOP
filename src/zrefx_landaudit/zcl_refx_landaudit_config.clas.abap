@@ -17,8 +17,12 @@ CLASS zcl_refx_landaudit_config  DEFINITION
 
   PRIVATE SECTION.
     CLASS-DATA go_instance TYPE REF TO zcl_refx_landaudit_config.
-endclass.
-CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
+ENDCLASS.
+
+
+
+CLASS ZCL_REFX_LANDAUDIT_CONFIG IMPLEMENTATION.
+
 
   METHOD get_instance.
     IF go_instance IS NOT BOUND.
@@ -26,6 +30,7 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
     ENDIF.
     ro_instance = go_instance.
   ENDMETHOD.
+
 
   METHOD get_sbpa_destination.
     SELECT SINGLE config_value FROM zrefx_lnd_config
@@ -35,6 +40,7 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
       INTO @rv_value.
   ENDMETHOD.
 
+
   METHOD get_wf_definition_id.
     SELECT SINGLE config_value FROM zrefx_lnd_config
       WHERE object_id = 'WF_DEF_ID'
@@ -42,6 +48,7 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
         AND configdeprecationcode <> 'E'
       INTO @rv_value.
   ENDMETHOD.
+
 
   METHOD get_sbpa_api_key.
     SELECT SINGLE config_value FROM zrefx_lnd_config
@@ -51,6 +58,7 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
       INTO @rv_value.
   ENDMETHOD.
 
+
   METHOD get_wf_environment_id.
     SELECT SINGLE config_value FROM zrefx_lnd_config
       WHERE object_id = 'WF_ENV_ID'
@@ -58,6 +66,7 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
         AND configdeprecationcode <> 'E'
       INTO @rv_value.
   ENDMETHOD.
+
 
   METHOD get_dms_repository_id.
     SELECT SINGLE config_value FROM zrefx_lnd_config
@@ -67,6 +76,7 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
       INTO @rv_value.
   ENDMETHOD.
 
+
   METHOD get_sbpa_inbox_url.
     SELECT SINGLE config_value FROM zrefx_lnd_config
       WHERE object_id = 'INBOX_URL'
@@ -74,5 +84,4 @@ CLASS zcl_refx_landaudit_config  IMPLEMENTATION.
         AND configdeprecationcode <> 'E'
       INTO @rv_value.
   ENDMETHOD.
-
 ENDCLASS.

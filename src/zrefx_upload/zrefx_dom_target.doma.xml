@@ -27,6 +27,13 @@
      <DOMVALUE_L>02</DOMVALUE_L>
      <DDTEXT>Claims</DDTEXT>
     </DD07V>
+    <DD07V>
+     <DOMNAME>ZREFX_DOM_TARGET</DOMNAME>
+     <VALPOS>0003</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>03</DOMVALUE_L>
+     <DDTEXT>SE Own Land</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>

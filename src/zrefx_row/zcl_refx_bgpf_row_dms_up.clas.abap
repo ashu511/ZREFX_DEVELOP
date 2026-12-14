@@ -35,7 +35,8 @@ CLASS zcl_refx_bgpf_row_dms_up  DEFINITION
 ENDCLASS.
 
 
-CLASS zcl_refx_bgpf_row_dms_up  IMPLEMENTATION.
+
+CLASS ZCL_REFX_BGPF_ROW_DMS_UP IMPLEMENTATION.
 
 
   METHOD if_bgmc_op_single~execute.
@@ -237,8 +238,8 @@ CLASS zcl_refx_bgpf_row_dms_up  IMPLEMENTATION.
 
   ENDMETHOD.
 
+
   METHOD set_context_data.
     mt_context_data = it_context.
   ENDMETHOD.
-
 ENDCLASS.

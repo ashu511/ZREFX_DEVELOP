@@ -1,0 +1,299 @@
+@Metadata.layer: #CORE
+
+@UI: {
+  headerInfo: {
+    typeName: 'Judicial Report',
+    typeNamePlural: 'Judicial Reports',
+    title: { type: #STANDARD, value: 'RequestId' },
+    description: { type: #STANDARD, value: 'CaseTitleEn' }
+  }
+}
+annotate entity ZREFX_C_JUDICAL_REPORT with
+{
+  @UI.selectionField: [ { position: 10 } ]
+  @UI.lineItem: [{ position: 10 }]
+  @EndUserText.label: 'Request ID'
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_JUDICAL_ID_VH', element: 'request_id' } }]
+  RequestId;
+
+  //  @UI.selectionField: [ { position: 20 } ]
+  //     @UI.lineItem: [{ position: 20 }]
+  //  @EndUserText.label: 'Status'
+  //  Statuscode;
+
+  @EndUserText.label: 'Status'
+  @UI.lineItem: [{ position: 20 }]
+  @UI.selectionField: [{ position: 20 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_STATUS', element: 'Description' } }]
+  Status;
+
+  @UI.selectionField: [ { position: 30 } ]
+  @UI.lineItem: [{ position: 30 }]
+  @EndUserText.label: 'Request Date'
+  RequestDate;
+
+  @EndUserText.label: 'On Behalf'
+  @UI.lineItem: [{ position: 40 }]
+  OnBehalfFlag;
+
+  @EndUserText.label: 'Initiator ID'
+  @UI.lineItem: [{ position: 50 }]
+  @UI.selectionField: [ { position: 80 } ]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_JUDICAL_INIT_ID_VH', element: 'initiator_id' } }]
+  InitiatorId;
+
+  @EndUserText.label: 'Initiator Name (EN)'
+  @UI.lineItem: [{ position: 60 }]
+  InitiatorFullName;
+
+  @EndUserText.label: 'Initiator Name (AR)'
+  @UI.lineItem: [{ position: 70 }]
+  InitiatorFullNameAr;
+
+  @EndUserText.label: 'Initiator Email'
+  @UI.lineItem: [{ position: 80 }]
+  InitiatorEmail;
+
+  @EndUserText.label: 'Initiator Contact'
+  @UI.lineItem: [{ position: 90 }]
+  InitiatorContact;
+
+  @EndUserText.label: 'Initiator Department'
+  @UI.lineItem: [{ position: 100 }]
+  InitiatorDept;
+
+  @EndUserText.label: 'Initiator Org Code'
+  @UI.lineItem: [{ position: 110 }]
+  InitiatorOrgCode;
+
+  @EndUserText.label: 'Initiator Org (EN)'
+  @UI.lineItem: [{ position: 120 }]
+  InitiatorOrgTxt;
+
+  @EndUserText.label: 'Initiator Org (AR)'
+  @UI.lineItem: [{ position: 130 }]
+  InitiatorOrgTxtAr;
+
+  @EndUserText.label: 'Legal Employee'
+  @UI.lineItem: [{ position: 140 }]
+  LegalEmp;
+
+  @EndUserText.label: 'Legal Org Code'
+  @UI.lineItem: [{ position: 150 }]
+  LegalOrgCode;
+
+  @EndUserText.label: 'Ruling Number'
+  @UI.lineItem: [{ position: 160 }]
+  RulingNumber;
+
+  @UI.selectionField: [ { position: 40 } ]
+  @EndUserText.label: 'Court Case Number'
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_JUDICAL_CCNO_VH', element: 'court_case_number' } }]
+
+  @UI.lineItem: [{ position: 170 }]
+  CourtCaseNumber;
+
+  @EndUserText.label: 'Court Name'
+  @UI.lineItem: [{ position: 180 }]
+  CourtName;
+
+  @EndUserText.label: 'Ruling Category'
+  @UI.lineItem: [{ position: 190 }]
+  RulingCategory;
+
+  @EndUserText.label: 'Case Filing Date'
+  @UI.lineItem: [{ position: 200 }]
+  CaseFilingDate;
+
+  @EndUserText.label: 'Plaintiff Name'
+  @UI.lineItem: [{ position: 210 }]
+  PlaintiffName;
+
+  @EndUserText.label: 'Enforcement Order Date'
+  @UI.lineItem: [{ position: 220 }]
+  EnforcementOrderDate;
+
+  @EndUserText.label: 'Defendant Name'
+  @UI.lineItem: [{ position: 230 }]
+  DefendantName;
+
+  @UI.selectionField: [ { position: 60 } ]
+  @UI.lineItem: [{ position: 240 }]
+  @EndUserText.label: 'Priority'
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_JUDICAL_Priority_VH', element: 'priority' } }]
+  Priority;
+
+  @UI.hidden: true
+  @UI.selectionField: [ { position: 50 } ]
+  @UI.lineItem: [{ position: 250 }]
+  @EndUserText.label: 'Case Status'
+  CaseStatus;
+
+  @EndUserText.label: 'National ID'
+  @UI.lineItem: [{ position: 260 }]
+  NationalId;
+
+  @EndUserText.label: 'Prosecutor'
+  @UI.lineItem: [{ position: 270 }]
+  Prosecutor;
+
+  @EndUserText.label: 'Case Title (EN)'
+  @UI.lineItem: [{ position: 280 }]
+  CaseTitleEn;
+
+  @EndUserText.label: 'Case Title (AR)'
+  @UI.lineItem: [{ position: 290 }]
+  CaseTitleAr;
+
+  @UI.multiLineText: true
+  @EndUserText.label: 'Case Summary'
+  @UI.lineItem: [{ position: 300 }]
+  CaseSummary;
+
+  @UI.multiLineText: true
+  @EndUserText.label: 'Legal Request'
+  @UI.lineItem: [{ position: 310 }]
+  LegalRequest;
+
+  @EndUserText.label: 'Claim Type'
+  @UI.lineItem: [{ position: 320 }]
+  ClaimType;
+
+  @UI.multiLineText: true
+  @EndUserText.label: 'Additional Comments'
+  AdditionalComments;
+
+  //  @UI.selectionField: [ { position: 70 } ]
+  //  @EndUserText.label: 'City'
+  //    @UI.lineItem: [{ position: 330 }]
+  //  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'city' } }]
+  //  City;
+  @UI.selectionField: [ { position: 70 } ]
+  @EndUserText.label: 'City'
+  @UI.lineItem: [{ position: 330 }]
+  @Consumption.valueHelpDefinition: [{ entity: { name: 'ZREFX_DOV_CITY', element: 'City' } }]
+  CityDescription;
+
+  @EndUserText.label: 'Municipality'
+  Municipality;
+
+  @EndUserText.label: 'District'
+  District;
+
+  @EndUserText.label: 'Property Ref. No.'
+  PropertyRefNo;
+
+  @EndUserText.label: 'Title Deed No.'
+  TitleDeedNo;
+
+  @EndUserText.label: 'Property Area (sqm)'
+  PropertyAreaSqm;
+
+  @EndUserText.label: 'Affected Area (sqm)'
+  AffectedAreaSqm;
+
+  @EndUserText.label: 'Search Location'
+  SearchLocation;
+
+  @EndUserText.label: 'Location Description'
+  LocationDesc;
+
+  @EndUserText.label: 'GIS Coordinates'
+  GisCoordinates;
+
+  @EndUserText.label: 'Next Hearing Date'
+  NextHearingDate;
+
+  @EndUserText.label: 'Legal Response Due Date'
+  LegalResponseDueDate;
+
+  @EndUserText.label: 'Info Required Before'
+  InfoRequiredBefore;
+
+  @EndUserText.label: 'Info Accurate'
+  DeclInfoAccurate;
+
+  @EndUserText.label: 'Documents Attached'
+  DeclDocsAttached;
+
+  @EndUserText.label: 'Budget Approved'
+  DeclBudgetApproved;
+
+  @EndUserText.label: 'Declaration Date'
+  DeclDate;
+
+  @EndUserText.label: 'RE Division Org ID'
+  ReDivOrgid;
+
+  @EndUserText.label: 'Reviewer ID'
+  ReviewerId;
+
+  @EndUserText.label: 'Reviewer Name (EN)'
+  ReviewerNameEn;
+
+  @EndUserText.label: 'Reviewer Name (AR)'
+  ReviewerNameAr;
+
+  @EndUserText.label: 'Reviewer Email'
+  ReviewerEmail;
+
+  @EndUserText.label: 'Reviewer Position ID'
+  ReviewerPosId;
+
+  @EndUserText.label: 'Reviewer Org ID'
+  ReviewerOrgId;
+
+
+  @EndUserText.label: 'Case Outcome'
+  CaseOutcome;
+
+  @UI.multiLineText: true
+  @EndUserText.label: 'Outcome Remarks'
+  OutcomeRemarks;
+
+  @EndUserText.label: 'Loss Settlement Type'
+  LossSettlementType;
+
+  @EndUserText.label: 'Fixed Amount'
+  FixedAmount;
+
+  @EndUserText.label: 'Payment By Date'
+  PaymentByDate;
+
+  @EndUserText.label: 'Court Direction'
+  CourtDirection;
+
+  @EndUserText.label: 'Court Status'
+  CourtStatus;
+
+  @EndUserText.label: 'Compensation No.'
+  CompensationNo;
+
+  @EndUserText.label: 'No Response'
+  NoResponseFlag;
+
+  @EndUserText.label: 'ED Request No.'
+  EdRequestNo;
+
+  @EndUserText.label: 'ED Amount'
+  EdAmount;
+
+  @UI.hidden: true
+  Currency;
+
+  @EndUserText.label: 'ED Source Type'
+  EdSourceType;
+
+  @EndUserText.label: 'Najis Closure Date'
+  NajisClosureDate;
+
+  @UI.multiLineText: true
+  @EndUserText.label: 'Closure Remarks'
+  ClosureRemarks;
+
+  @EndUserText.label: 'Created By'
+  CreatedBy;
+
+  @EndUserText.label: 'Created At'
+  CreatedAt;
+}

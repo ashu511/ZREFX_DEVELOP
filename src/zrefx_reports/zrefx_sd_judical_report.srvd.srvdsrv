@@ -1,0 +1,4 @@
+@EndUserText.label: 'SD Judical Report'
+define service ZREFX_SD_JUDICAL_REPORT {
+  expose ZREFX_C_JUDICAL_REPORT;
+}

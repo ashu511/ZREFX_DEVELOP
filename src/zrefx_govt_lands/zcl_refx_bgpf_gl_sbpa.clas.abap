@@ -35,7 +35,8 @@ ENDCLASS.
 
 
 
-CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
+CLASS ZCL_REFX_BGPF_GL_SBPA IMPLEMENTATION.
+
 
   METHOD if_bgmc_op_single~execute.
 
@@ -160,5 +161,4 @@ CLASS zcl_refx_bgpf_gl_sbpa IMPLEMENTATION.
     mv_submittedby    = submittedby.
     gs_context-gov_id = requestid.
   ENDMETHOD.
-
 ENDCLASS.

@@ -20,7 +20,9 @@ CLASS zcl_refx_emd_config DEFINITION
 ENDCLASS.
 
 
-CLASS zcl_refx_emd_config IMPLEMENTATION.
+
+CLASS ZCL_REFX_EMD_CONFIG IMPLEMENTATION.
+
 
   METHOD get_instance.
     IF go_instance IS NOT BOUND.
@@ -28,6 +30,7 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
     ENDIF.
     ro_instance = go_instance.
   ENDMETHOD.
+
 
   METHOD get_sbpa_destination.
     SELECT SINGLE config_value FROM zrefx_emd_config
@@ -37,6 +40,7 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
       INTO @rv_value.
   ENDMETHOD.
 
+
   METHOD get_wf_definition_id.
     SELECT SINGLE config_value FROM zrefx_emd_config
       WHERE object_id = 'WF_DEF_ID'
@@ -44,6 +48,7 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
         AND configdeprecationcode <> 'E'
       INTO @rv_value.
   ENDMETHOD.
+
 
   METHOD get_sbpa_api_key.
     SELECT SINGLE config_value FROM zrefx_emd_config
@@ -53,6 +58,7 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
       INTO @rv_value.
   ENDMETHOD.
 
+
   METHOD get_wf_environment_id.
     SELECT SINGLE config_value FROM zrefx_emd_config
       WHERE object_id = 'WF_ENV_ID'
@@ -60,6 +66,7 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
         AND configdeprecationcode <> 'E'
       INTO @rv_value.
   ENDMETHOD.
+
 
   METHOD get_dms_repository_id.
     SELECT SINGLE config_value FROM zrefx_emd_config
@@ -69,6 +76,7 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
       INTO @rv_value.
   ENDMETHOD.
 
+
   METHOD get_sbpa_inbox_url.
     SELECT SINGLE config_value FROM zrefx_emd_config
       WHERE object_id = 'INBOX_URL'
@@ -76,5 +84,4 @@ CLASS zcl_refx_emd_config IMPLEMENTATION.
         AND configdeprecationcode <> 'E'
       INTO @rv_value.
   ENDMETHOD.
-
 ENDCLASS.

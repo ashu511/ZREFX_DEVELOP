@@ -1,0 +1,58 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Land Request Staging Item'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZREFX_I_MIG_S_LREQ
+  as select from zrefx_mig_s_lreq
+  association to parent ZREFX_I_MIGRATION as _Job on $projection.JobUuid = _Job.JobUuid
+{
+  key item_uuid                as ItemUuid,
+      job_uuid                 as JobUuid,
+      request_id               as RequestId,
+      requestdate              as Requestdate,
+      requesttype              as Requesttype,
+      statuscode               as Statuscode,
+      status                   as Status,
+      requestdescription       as Requestdescription,
+      requestpurpose           as Requestpurpose,
+      businessjustification    as Businessjustification,
+      priority                 as Priority,
+      sourcesubsidiary         as Sourcesubsidiary,
+      sourcedepartment         as Sourcedepartment,
+      requestor                as Requestor,
+      initiatedbyrole          as Initiatedbyrole,
+      previousrequestno        as Previousrequestno,
+      companycode              as Companycode,
+      businessarea             as Businessarea,
+      profitcenter             as Profitcenter,
+      costcenter               as Costcenter,
+      projectname              as Projectname,
+      projectname_a            as Projectname_A,
+      wbsprojectno             as Wbsprojectno,
+      stagegateprojectno       as Stagegateprojectno,
+      externalprojectaccountno as Externalprojectaccountno,
+      projectbudgetyear        as Projectbudgetyear,
+      projectapprovalyear      as Projectapprovalyear,
+      projectcostsar           as Projectcostsar,
+      projectstartdate         as Projectstartdate,
+      projectenddate           as Projectenddate,
+      hijristartdate           as Hijristartdate,
+      hijrienddate             as Hijrienddate,
+      plancompletiondate       as Plancompletiondate,
+      actualcompletiondate     as Actualcompletiondate,
+      stationtype              as Stationtype,
+      voltagekv                as Voltagekv,
+      capacitymva              as Capacitymva,
+      cablelengthkm            as Cablelengthkm,
+      facilitytype             as Facilitytype,
+      landcategory             as Landcategory,
+      widthmrequested          as Widthmrequested,
+      lengthmrequested         as Lengthmrequested,
+      areasqmrequested         as Areasqmrequested,
+      gislocationlink          as Gislocationlink,
+      gisprojectid             as Gisprojectid,
+      requestorcomments        as Requestorcomments,
+      additionalcomments       as Additionalcomments,
+      department               as Department,
+
+      _Job
+}

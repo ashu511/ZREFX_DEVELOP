@@ -61,15 +61,15 @@
          </item>
          <item>
           <FIELD>TABLE</FIELD>
-          <VALUE>ZREFX_ROW_CONFIG,ZI_BTPCONFIGURATIONSDA</VALUE>
+          <VALUE>ZI_BTPCONFIGURATIONSDA,ZREFX_ROW_CONFIG</VALUE>
           <VALUES>
-           <item>
-            <UUID>rkCoYy1HH9GngRyOcqXW4g==</UUID>
-            <LOW_VALUE>ZREFX_ROW_CONFIG</LOW_VALUE>
-           </item>
            <item>
             <UUID>rkCoYy1HH9GngRyOcqX24g==</UUID>
             <LOW_VALUE>ZI_BTPCONFIGURATIONSDA</LOW_VALUE>
+           </item>
+           <item>
+            <UUID>rkCoYy1HH9GngRyOcqXW4g==</UUID>
+            <LOW_VALUE>ZREFX_ROW_CONFIG</LOW_VALUE>
            </item>
           </VALUES>
           <TEXT>Table Name</TEXT>

@@ -1,0 +1,28 @@
+projection;
+strict ( 2 );
+
+define behavior for ZREFX_C_CONFLICTS alias Conflicts
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _Attachments { create; }
+  use association _WorkflowLogs { create; }
+}
+
+define behavior for ZREFX_C_CONF_ATT alias Attachments
+{
+  use update;
+  use delete;
+
+  use association _Conflicts;
+}
+
+define behavior for ZREFX_C_CONF_WF alias WorkflowLogs
+{
+  use update;
+  use delete;
+
+  use association _Conflicts;
+}

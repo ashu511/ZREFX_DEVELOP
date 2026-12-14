@@ -33,7 +33,10 @@ CLASS zcl_refx_bgpf_emd_sbpa DEFINITION
 
 ENDCLASS.
 
-CLASS zcl_refx_bgpf_emd_sbpa IMPLEMENTATION.
+
+
+CLASS ZCL_REFX_BGPF_EMD_SBPA IMPLEMENTATION.
+
 
   METHOD if_bgmc_op_single~execute.
 
@@ -117,10 +120,10 @@ CLASS zcl_refx_bgpf_emd_sbpa IMPLEMENTATION.
 
   ENDMETHOD.
 
+
   METHOD set_context_data.
     mv_requestid      = requestid.
     mv_submittedby    = submittedby.
     gs_context-emd_id = requestid.
   ENDMETHOD.
-
 ENDCLASS.

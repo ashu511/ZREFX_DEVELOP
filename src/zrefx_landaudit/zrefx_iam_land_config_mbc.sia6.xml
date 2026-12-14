@@ -44,15 +44,15 @@
         <VALUES>
          <item>
           <FIELD>ACTVT</FIELD>
-          <VALUE>Change,Display</VALUE>
+          <VALUE>Display,Change</VALUE>
           <VALUES>
-           <item>
-            <UUID>Erk/yGaMH+Gx95jDder8wg==</UUID>
-            <LOW_VALUE>02</LOW_VALUE>
-           </item>
            <item>
             <UUID>Erk/yGaMH+Gx95jDdescwg==</UUID>
             <LOW_VALUE>03</LOW_VALUE>
+           </item>
+           <item>
+            <UUID>Erk/yGaMH+Gx95jDder8wg==</UUID>
+            <LOW_VALUE>02</LOW_VALUE>
            </item>
           </VALUES>
           <TEXT>Activity</TEXT>
@@ -61,15 +61,15 @@
          </item>
          <item>
           <FIELD>TABLE</FIELD>
-          <VALUE>ZREFX_LND_CONFIG,ZI_LANDCONFIGTABLE</VALUE>
+          <VALUE>ZI_LANDCONFIGTABLE,ZREFX_LND_CONFIG</VALUE>
           <VALUES>
-           <item>
-            <UUID>Erk/yGaMH+Gx95jDdes8wg==</UUID>
-            <LOW_VALUE>ZREFX_LND_CONFIG</LOW_VALUE>
-           </item>
            <item>
             <UUID>Erk/yGaMH+Gx95jDdetcwg==</UUID>
             <LOW_VALUE>ZI_LANDCONFIGTABLE</LOW_VALUE>
+           </item>
+           <item>
+            <UUID>Erk/yGaMH+Gx95jDdes8wg==</UUID>
+            <LOW_VALUE>ZREFX_LND_CONFIG</LOW_VALUE>
            </item>
           </VALUES>
           <TEXT>Table Name</TEXT>
